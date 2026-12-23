@@ -49,6 +49,9 @@ class functions
 	protected $phpbb_root_path;
 	protected $php_ext;
 
+	/** @var \phpbb\log\log_interface */
+	protected $log;
+
 	public function __construct(
 		\phpbb\db\driver\driver_interface $db,
 		\phpbb\user $user,
@@ -58,7 +61,8 @@ class functions
 		\phpbb\auth\auth $auth,
 		sfsapi $sfsapi,
 		$phpbb_root_path,
-		$php_ext
+		$php_ext,
+		\phpbb\log\log_interface $log
 	)
 	{
 		$this->db				= $db;
@@ -70,6 +74,7 @@ class functions
 		$this->sfsapi			= $sfsapi;
 		$this->phpbb_root_path	= $phpbb_root_path;
 		$this->php_ext			= $php_ext;
+		$this->log				= $log;
 	}
 
 	/**
@@ -169,7 +174,7 @@ class functions
 		}
 
 		user_delete('remove', $user_id);
-		add_log('admin', 'LOG_USER_DELETED', $username);
+		$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_USER_DELETED', false, array($username));
 
 		return true;
 	}

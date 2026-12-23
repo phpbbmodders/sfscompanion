@@ -14,6 +14,7 @@ services:
             - '@phpbbmodders.stopforumspam.core.sfsapi'
             - '%core.root_path%'
             - '%core.php_ext%'
+            - '@log'
 
     phpbbmodders.sfscompanion.controller.finder:
         class: phpbbmodders\sfscompanion\controller\finder
