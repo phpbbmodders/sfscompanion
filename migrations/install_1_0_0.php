@@ -18,7 +18,7 @@ class install_1_0_0 extends \phpbb\db\migration\migration
 		return isset($this->config['sfsc_version']);
 	}
 
-	static public function depends_on()
+	public static function depends_on()
 	{
 		return array(
 			'\phpbb\db\migration\data\v330\v330',

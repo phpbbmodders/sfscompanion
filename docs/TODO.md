@@ -2,6 +2,7 @@
 
 Not covered yet:
 
+- **IP lookups: overlay and MCP panel** - the lookup service and ACP pages are done; still to come are the Who is online overlay (then archiving phpbbmodders/whois), the MCP post details panel with its own permission, the Stop Forum Spam email lookup, and carrying over MCP Post details enhanced's settings. See [IP lookups plan](TODO/todo-ip-lookups.md).
 - **Registration activity reporting** - proposed unified ACP view of successful, blocked, and failed registrations, with filtering, optional successful-registration logging, privacy and retention controls, and optional existing phpBB IP lookup links. Reuse existing records and services; keep detection and matching controls in Stop Forum Spam. See [registration activity plan](TODO/todo-registration-activity.md).
 - **Optional GeoIP moderation** - evaluate disabled-by-default country-based post approval using a local GeoIP database, ACP country rules, staff exemptions, moderation logging, and graceful lookup failures. Consider trusted-group/new-user rules, existing SFS signal interaction, and later per-forum rules; verify source claims, licensing, compatibility, and overlap before implementation. See [GeoIP moderation plan](TODO/todo-geoip-moderation.md).
 

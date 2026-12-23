@@ -23,7 +23,7 @@ class install_1_0_1 extends \phpbb\db\migration\migration
 		return isset($this->config['sfsc_version']) && version_compare($this->config['sfsc_version'], '1.0.1', '>=');
 	}
 
-	static public function depends_on()
+	public static function depends_on()
 	{
 		return array('\phpbbmodders\sfscompanion\migrations\install_1_0_0');
 	}

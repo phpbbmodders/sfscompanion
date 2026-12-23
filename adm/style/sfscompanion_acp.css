@@ -7,3 +7,24 @@ table.sfs-scan-results td.sfs-fail-chk { color: #a00; }
 .sfsc-center {
 	text-align: center;
 }
+
+/* IP lookup page */
+table.sfsc-lookup th[scope="row"] { width: 30%; text-align: left; }
+table.sfsc-lookup td.sfsc-state-not_listed,
+table.sfsc-lookup td.sfsc-state-off,
+table.sfsc-lookup td.sfsc-state-private { color: #536482; font-style: italic; }
+table.sfsc-lookup td.sfsc-state-failed { color: #a00; }
+table.sfsc-lookup td.sfsc-warn { color: #bc2a4d; font-weight: bold; }
+pre.sfsc-whois-record {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	max-height: 40em;
+	overflow-y: auto;
+	padding: 0.5em;
+	background-color: #f5f7fa;
+	border: 1px solid #ccc;
+	font-size: 1.1em;
+}
+
+/* IP lookups settings: the privacy list */
+.sfsc-privacy ul { margin: 0.5em 0 0.5em 2em; list-style: disc; }

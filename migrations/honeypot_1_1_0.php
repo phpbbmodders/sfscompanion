@@ -27,7 +27,7 @@ class honeypot_1_1_0 extends \phpbb\db\migration\migration
 		return $this->db_tools->sql_table_exists($this->table_prefix . 'sfsc_honeypot_trips');
 	}
 
-	static public function depends_on()
+	public static function depends_on()
 	{
 		return array('\phpbbmodders\sfscompanion\migrations\install_1_0_1');
 	}

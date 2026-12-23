@@ -16,6 +16,13 @@ services:
             - '%core.php_ext%'
             - '@log'
 
+    phpbbmodders.sfscompanion.core.lookup:
+        class: phpbbmodders\sfscompanion\core\lookup
+        arguments:
+            - '@cache.driver'
+            - '@config'
+            - '@phpbbmodders.stopforumspam.core.sfsapi'
+
     phpbbmodders.sfscompanion.controller.finder:
         class: phpbbmodders\sfscompanion\controller\finder
         arguments:
