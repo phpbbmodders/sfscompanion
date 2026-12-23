@@ -1,0 +1,28 @@
+<!-- INCLUDECSS @phpbbmodders_sfscompanion/sfscompanion_acp.css -->
+<!-- INCLUDE overall_header.html -->
+
+<a href="{U_BACK}" style="float: {S_CONTENT_FLOW_END};">&laquo; {L_BACK}</a>
+
+<h1>{L_SFSC_LOOKUP_TITLE}{L_COLON} {SFSC_LOOKUP_IP}</h1>
+
+<p>{L_SFSC_LOOKUP_EXPLAIN}</p>
+
+<table class="table1 sfsc-lookup">
+	<caption class="sr-only">{L_SFSC_LOOKUP_TITLE}{L_COLON} {SFSC_LOOKUP_IP}</caption>
+	<tbody>
+	<!-- BEGIN sfsc_lookup -->
+		<tr class="<!-- IF sfsc_lookup.S_ROW_COUNT is even -->row1<!-- ELSE -->row2<!-- ENDIF -->">
+			<th scope="row">{sfsc_lookup.LABEL}</th>
+			<td class="sfsc-state-{sfsc_lookup.STATE}<!-- IF sfsc_lookup.S_WARN --> sfsc-warn<!-- ENDIF -->">{sfsc_lookup.VALUE}</td>
+		</tr>
+	<!-- END sfsc_lookup -->
+	</tbody>
+</table>
+
+<!-- IF SFSC_LOOKUP_WHOIS_RECORD -->
+<h2>{L_SFSC_LOOKUP_WHOIS_RECORD}</h2>
+<p>{L_SFSC_LOOKUP_WHOIS_FROM}{L_COLON} {SFSC_LOOKUP_WHOIS_SERVER}</p>
+<pre class="sfsc-whois-record">{SFSC_LOOKUP_WHOIS_RECORD}</pre>
+<!-- ENDIF -->
+
+<!-- INCLUDE overall_footer.html -->

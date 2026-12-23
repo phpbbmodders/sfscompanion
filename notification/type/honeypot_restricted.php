@@ -31,7 +31,7 @@ class honeypot_restricted extends \phpbb\notification\type\base
 		return 'phpbbmodders.sfscompanion.notification.type.honeypot_restricted';
 	}
 
-	static public $notification_option = array(
+	public static $notification_option = array(
 		'lang'	=> 'SFSC_NOTIFICATION_TYPE_HP_RESTRICTED',
 		'group'	=> 'NOTIFICATION_GROUP_ADMINISTRATION',
 	);

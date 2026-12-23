@@ -112,7 +112,7 @@ class honeypot_listener implements EventSubscriberInterface
 		$this->php_ext				= $php_ext;
 	}
 
-	static public function getSubscribedEvents()
+	public static function getSubscribedEvents()
 	{
 		return array(
 			'core.ucp_register_data_after'				=> 'check_registration',

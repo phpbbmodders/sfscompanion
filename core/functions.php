@@ -415,24 +415,6 @@ class functions
 		}
 	}
 
-	/**
-	* Render a WHOIS lookup for the given IP.
-	*/
-	/**
-	* Returns the WHOIS text for an IP. Rendering is left to the caller -
-	* ACP modules assign this to phpBB's own built-in simple_body.html
-	* template rather than a template of our own.
-	*/
-	public function whois_lookup($ip)
-	{
-		if (!function_exists('user_ipwhois'))
-		{
-			include_once($this->phpbb_root_path . 'includes/functions_user.' . $this->php_ext);
-		}
-
-		return user_ipwhois($ip);
-	}
-
 	public function getmicrotime()
 	{
 		list($usec, $sec) = explode(' ', microtime());

@@ -12,6 +12,7 @@ Companion tools for the Stop Forum Spam extension: browse what it blocked, look 
 - **Honeypot** — hidden fields real users never see, plus a minimum time between showing a form and submitting it, on registration, posting and private messages. Registrations that trip a check are rejected. On posts and PMs the account is quietly moved into a hidden group that can't post or reply, and staff are notified if it already had enough posts to look established. The honeypot can be turned off entirely, or per form. Administrators and moderators are never restricted or banned; their trips are still logged.
 - **Honeypot trips** — an ACP log of every trip with the username, email, IP, browser, which check tripped and how fast the form was sent, plus the subject and an excerpt for posts and PMs. A **Report** button sends a trip to Stop Forum Spam after you confirm it; trips are deleted automatically after 30 days by default.
 - **Automatic IP bans** — after a set number of trips (3 within 24 hours by default) from the same IP, or optionally the same IP and email, or the same IP, email or username, the IP is banned for 30 days (adjustable, or permanent). By default only hidden-field trips count. The bans carry the admin-side reason `SFS Companion honeypot auto-ban` and show the visitor no reason, and one button in the ACP deletes all of them while leaving other bans alone.
+- **IP lookups** — the IP links on the Spam blocks, SFS errors and Scan users pages open one page with the address's Whois summary (autonomous system, network, organisation, abuse contact) and full record, host name, location, Tor exit check, Stop Forum Spam listing and, with an ipapi.is key, VPN check. Each service can be switched off, answers are cached for an adjustable time, and private addresses are never sent anywhere.
 
 ## Screenshots
 
@@ -19,7 +20,9 @@ Companion tools for the Stop Forum Spam extension: browse what it blocked, look 
 
 <a href="docs/images/screenshots/sfscompanion-acp-blocks.png"><img src="docs/images/screenshots/sfscompanion-acp-blocks.png" alt="The Spam blocks log in the ACP" width="640" height="450"></a>
 
-<a href="docs/images/screenshots/sfscompanion-acp-honeypot.png"><img src="docs/images/screenshots/sfscompanion-acp-honeypot.png" alt="The Honeypot settings page in the ACP" width="640" height="530"></a>
+<a href="docs/images/screenshots/sfscompanion-acp-lookup.png"><img src="docs/images/screenshots/sfscompanion-acp-lookup.png" alt="The IP lookup page for 8.8.8.8 with the Whois summary, location, Tor, VPN and Stop Forum Spam results" width="640" height="450"></a>
+
+<a href="docs/images/screenshots/sfscompanion-acp-honeypot.png"><img src="docs/images/screenshots/sfscompanion-acp-honeypot.png" alt="The Honeypot settings page in the ACP" width="640" height="531"></a>
 
 <a href="docs/images/screenshots/sfscompanion-profile-link.png"><img src="docs/images/screenshots/sfscompanion-profile-link.png" alt="The Stop Forum Spam lookup button on a member's profile, highlighted" width="640" height="53"></a>
 
@@ -36,11 +39,26 @@ More, with captions: [all screenshots](docs/images/screenshots/README.md).
 1. Copy the extension to `/ext/phpbbmodders/sfscompanion`
 2. In the Administration Control Panel, go to **Customise → Manage extensions**
 3. Enable the **SFS Companion** extension (`phpbbmodders/stopforumspam` must already be enabled)
-4. Set the log prune interval under **ACP → Extensions → SFS Companion → Settings**, and the honeypot options under **Honeypot**
+4. Set the log prune interval under **ACP → Extensions → SFS Companion → Settings**, the honeypot options under **Honeypot**, and which lookups run under **IP lookups**
 
 ### Coming from phpbbmodders/honeypot
 
 The honeypot is now part of SFS Companion. Disable and delete the data of the old **Honeypot** extension, delete `/ext/phpbbmodders/honeypot`, then install or update SFS Companion. Its old log entries and restricted group are not carried over.
+
+## Privacy
+
+The IP lookups send the address being looked up to outside services, only when staff open it, and only for the services switched on under **ACP → Extensions → SFS Companion → IP lookups**:
+
+| Lookup | Sent to | On by default |
+|--------|---------|---------------|
+| Whois | IANA and the regional registry that owns the address (ARIN, RIPE NCC, APNIC, LACNIC or AFRINIC) | Yes |
+| Host name | The server's own DNS resolver | Yes |
+| Location | [ip-api.com](https://ip-api.com/docs/legal), over plain HTTP unless a paid key is set | Yes |
+| Tor exit check | Nothing: the [Tor Project](https://www.torproject.org/about/privacy_policy/)'s public exit list is downloaded and checked locally | Yes |
+| Stop Forum Spam | [Stop Forum Spam](https://www.stopforumspam.com/privacy), through the Stop Forum Spam extension | Yes |
+| VPN check | [ipapi.is](https://ipapi.is/privacy.html); needs a key | No |
+
+Private and reserved addresses are never sent. Answers are kept only in the board's cache, under hashed names, for the cache time set on the same page (0 keeps nothing); lookups are not logged. Mention the services you keep on in your board's privacy policy.
 
 ## Upgrading from rmcgirr83/stopforumspam
 
@@ -68,6 +86,7 @@ Contributions are welcome!
 
 - Built from two original extensions by Sheer: [phpbb3.1-3.2-Stop_Spam_Register](https://github.com/AlexSheer/phpbb3.1-3.2-Stop_Spam_Register) (the log-viewer piece) and [phpbb3.2-Stopforumspam](https://github.com/AlexSheer/phpbb3.2-Stopforumspam) (the scanner/finder piece), reworked to delegate all StopForumSpam API calls to [phpbbmodders/stopforumspam](https://github.com/phpbbmodders/stopforumspam)'s own service instead of duplicating that logic.
 - The honeypot comes from the separate [phpbbmodders/honeypot](https://github.com/phpbbmodders/honeypot) extension, now merged in.
+- The IP lookups come from [phpbbmodders/whois](https://github.com/phpbbmodders/whois), based on the [Your own Whois function](https://phpbb3bbcodes.com/snippet-your-own-whois-function-t3112) snippet by SpIdErPiGgY and used with their permission, and from the **MCP Post details enhanced** extension by Peculiar_Investor (rate-limit handling, Stop Forum Spam blacklist detection and hashed cache names), merged in with their permission.
 - Code review, bug fixes, and documentation assisted by [Claude](https://www.anthropic.com/claude).
 
 ## License

@@ -24,13 +24,25 @@ ACP » Extensions » SFS Companion » Settings sets how many days log entries ar
 
 ACP » Extensions » SFS Companion » Honeypot has the hidden-field and minimum-time checks, the automatic IP bans and a button that deletes them.
 
-<a href="sfscompanion-acp-honeypot.png"><img src="sfscompanion-acp-honeypot.png" alt="The Honeypot settings page with the honeypot checks, Automatic IP bans and Delete automatic bans sections" width="640" height="530"></a>
+<a href="sfscompanion-acp-honeypot.png"><img src="sfscompanion-acp-honeypot.png" alt="The Honeypot settings page with the honeypot checks, Automatic IP bans and Delete automatic bans sections" width="640" height="531"></a>
 
 ## Honeypot trips
 
 ACP » Extensions » SFS Companion » Honeypot trips lists every trip with the form, the check that tripped and how fast the form was sent. **Report** sends a trip to Stop Forum Spam after you confirm it.
 
 <a href="sfscompanion-acp-honeypot-trips.png"><img src="sfscompanion-acp-honeypot-trips.png" alt="The Honeypot trips log with four trips, one already reported and IP banned, and Report buttons on the others" width="640" height="450"></a>
+
+## IP lookups
+
+ACP » Extensions » SFS Companion » IP lookups switches each lookup service on or off, takes the optional ip-api.com and ipapi.is keys, and sets how long answers are cached. The privacy box names every service an address is sent to.
+
+<a href="sfscompanion-acp-lookups.png"><img src="sfscompanion-acp-lookups.png" alt="The IP lookups settings page with the Privacy box, a Yes/No switch for each service, two API key fields and the cache times" width="640" height="516"></a>
+
+## IP lookup page
+
+The IP links on the Spam blocks, SFS errors and Scan users pages open every lookup for that address, here Google's public DNS server 8.8.8.8, followed by the full Whois record.
+
+<a href="sfscompanion-acp-lookup.png"><img src="sfscompanion-acp-lookup.png" alt="The IP lookup page for 8.8.8.8 showing AS15169, network 8.8.8.0/24, Google LLC, the abuse contact, host name dns.google, location Ashburn, Virginia, the connection flagged as a proxy and hosting, not a Tor exit, VPN check turned off, not listed at Stop Forum Spam, and the start of the ARIN Whois record" width="640" height="450"></a>
 
 ## Profile lookup link
 

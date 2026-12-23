@@ -50,6 +50,11 @@ class main_info
 					'auth'	=> 'ext_phpbbmodders/sfscompanion && acl_a_board',
 					'cat'	=> array('ACP_SFS_COMPANION'),
 				),
+				'lookups'	=> array(
+					'title'	=> 'ACP_SFSC_LOOKUPS',
+					'auth'	=> 'ext_phpbbmodders/sfscompanion && acl_a_board',
+					'cat'	=> array('ACP_SFS_COMPANION'),
+				),
 			),
 		);
 	}
