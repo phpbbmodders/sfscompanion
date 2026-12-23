@@ -1,12 +1,10 @@
 # IP lookups: remaining work
 
-The lookup service (`core/lookup.php`), its ACP settings page and the ACP lookup page are built. What's left of merging [phpbbmodders/whois](https://github.com/phpbbmodders/whois) and Peculiar_Investor's **MCP Post details enhanced** into SFS Companion:
+The lookup service (`core/lookup.php`), its ACP settings page, the ACP lookup page and the Who is online lookup (overlay and popup) are built. What's left of merging [phpbbmodders/whois](https://github.com/phpbbmodders/whois) and Peculiar_Investor's **MCP Post details enhanced** into SFS Companion:
 
-## Who is online overlay
+## Archive phpbbmodders/whois
 
-- Replace the Whois link on the Who is online page (`core.viewonline_modify_user_row`) with a Companion route keyed by session id, never a raw IP, showing the same lookups in an in-page overlay. Admins only.
-- Optional Google map of the location, off by default (sends the coordinates to Google), with its own privacy line.
-- Archive phpbbmodders/whois once this ships, pointing its README at SFS Companion.
+- The Who is online overlay is now part of SFS Companion. Archive phpbbmodders/whois, pointing its README at SFS Companion.
 
 ## MCP post details panel
 

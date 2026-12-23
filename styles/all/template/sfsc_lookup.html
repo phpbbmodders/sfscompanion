@@ -1,0 +1,65 @@
+<!-- INCLUDECSS @phpbbmodders_sfscompanion/sfsc_lookup.css -->
+<!-- INCLUDE simple_header.html -->
+
+<h2>{L_SFSC_LOOKUP_TITLE}<!-- IF SFSC_LOOKUP_IP -->{L_COLON} {SFSC_LOOKUP_IP}<!-- ENDIF --></h2>
+
+<!-- IF SFSC_LOOKUP_ERROR -->
+<div class="panel">
+	<div class="inner">
+		<p class="error">{SFSC_LOOKUP_ERROR}</p>
+	</div>
+</div>
+<!-- ENDIF -->
+
+<!-- IF .sfsc_lookup -->
+<div class="panel bg2">
+	<div class="inner">
+		<table class="table1 sfsc-lookup">
+			<caption class="sr-only">{L_SFSC_LOOKUP_TITLE}{L_COLON} {SFSC_LOOKUP_IP}</caption>
+			<tbody>
+			<!-- BEGIN sfsc_lookup -->
+				<tr class="<!-- IF sfsc_lookup.S_ROW_COUNT is even -->bg1<!-- ELSE -->bg2<!-- ENDIF -->">
+					<th scope="row">{sfsc_lookup.LABEL}</th>
+					<td class="sfsc-state-{sfsc_lookup.STATE}<!-- IF sfsc_lookup.S_WARN --> sfsc-warn<!-- ENDIF -->">{sfsc_lookup.VALUE}</td>
+				</tr>
+			<!-- END sfsc_lookup -->
+			</tbody>
+		</table>
+		<!-- IF U_SFSC_LOOKUP_MAP --><p><a href="{U_SFSC_LOOKUP_MAP}" target="_blank" rel="noopener noreferrer">{L_SFSC_LOOKUP_VIEW_MAP}</a></p><!-- ENDIF -->
+	</div>
+</div>
+<!-- ENDIF -->
+
+<!-- IF U_SFSC_LOOKUP_MAP_EMBED -->
+<div class="panel">
+	<div class="inner">
+		<iframe class="sfsc-lookup-map" src="{U_SFSC_LOOKUP_MAP_EMBED}" title="{L_SFSC_LOOKUP_MAP}" loading="lazy" referrerpolicy="no-referrer"></iframe>
+	</div>
+</div>
+<!-- ENDIF -->
+
+<!-- IF SFSC_LOOKUP_WHOIS_RECORD -->
+<div class="panel">
+	<div class="inner">
+		<h3>{L_SFSC_LOOKUP_WHOIS_RECORD}</h3>
+		<p>{L_SFSC_LOOKUP_WHOIS_FROM}{L_COLON} <strong>{SFSC_LOOKUP_WHOIS_SERVER}</strong></p>
+		<pre class="sfsc-whois-record">{SFSC_LOOKUP_WHOIS_RECORD}</pre>
+	</div>
+</div>
+<!-- ENDIF -->
+
+<!-- In the Who is online overlay this page is in an iframe, where window.close() does nothing -->
+<a href="#" onclick="if (window.parent !== window &amp;&amp; window.parent.phpbbmoddersSfscLookupClose) { window.parent.phpbbmoddersSfscLookupClose(); } else { window.close(); } return false;">{L_CLOSE_WINDOW}</a>
+
+<script>
+// In the overlay, Escape pressed inside this page closes the overlay too
+if (window.parent !== window) {
+	document.addEventListener('keydown', function (event) {
+		if (event.key === 'Escape' && window.parent.phpbbmoddersSfscLookupClose) {
+			window.parent.phpbbmoddersSfscLookupClose();
+		}
+	});
+}
+</script>
+
+<!-- INCLUDE simple_footer.html -->

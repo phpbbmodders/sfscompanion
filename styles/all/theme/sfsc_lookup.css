@@ -1,0 +1,46 @@
+/* SFS Companion: IP lookup page on the board (Who is online overlay or popup) */
+
+table.sfsc-lookup th[scope="row"] {
+	width: 30%;
+	text-align: left;
+	text-transform: none;
+	background: none;
+	color: inherit;
+	font-size: 1em;
+}
+
+table.sfsc-lookup td {
+	overflow-wrap: anywhere;
+}
+
+table.sfsc-lookup td.sfsc-state-not_listed,
+table.sfsc-lookup td.sfsc-state-off,
+table.sfsc-lookup td.sfsc-state-private {
+	color: #536482;
+	font-style: italic;
+}
+
+table.sfsc-lookup td.sfsc-state-failed {
+	color: #a00;
+}
+
+/* A Tor exit, proxy, VPN or Stop Forum Spam listing */
+table.sfsc-lookup td.sfsc-warn {
+	color: #bc2a4d;
+	font-weight: bold;
+}
+
+pre.sfsc-whois-record {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	font-family: Monaco, "Andale Mono", "Courier New", Courier, monospace;
+	font-size: 1.1em;
+	line-height: 1.4;
+}
+
+.sfsc-lookup-map {
+	display: block;
+	width: 100%;
+	height: 300px;
+	border: 0;
+}
