@@ -89,7 +89,7 @@ class main_module
 	*/
 	private function log_view($view, $sfs)
 	{
-		global $db, $template, $request, $user, $config, $phpbb_container;
+		global $db, $template, $request, $user, $config, $phpbb_container, $phpbb_log;
 
 		$whois = $request->variable('whois', false);
 
@@ -152,7 +152,7 @@ class main_module
 					$db->sql_query($sql);
 				}
 
-				add_log('admin', ($view === 'blocks') ? 'LOG_CLEAR_SFS_BLOCKS' : 'LOG_CLEAR_SFS_ERRORS');
+				$phpbb_log->add('admin', $user->data['user_id'], $user->ip, ($view === 'blocks') ? 'LOG_CLEAR_SFS_BLOCKS' : 'LOG_CLEAR_SFS_ERRORS');
 				redirect($this->u_action);
 			}
 			else
@@ -589,7 +589,7 @@ class main_module
 	*/
 	private function honeypot_trips($sfs)
 	{
-		global $db, $template, $request, $user, $config, $phpbb_root_path, $phpEx, $phpbb_container, $table_prefix;
+		global $db, $template, $request, $user, $config, $phpbb_root_path, $phpEx, $phpbb_container, $table_prefix, $phpbb_log;
 
 		$trips_table = $table_prefix . 'sfsc_honeypot_trips';
 
@@ -628,7 +628,7 @@ class main_module
 					$db->sql_query('DELETE FROM ' . $trips_table);
 				}
 
-				add_log('admin', 'LOG_SFSC_HP_TRIPS_CLEARED');
+				$phpbb_log->add('admin', $user->data['user_id'], $user->ip, 'LOG_SFSC_HP_TRIPS_CLEARED');
 				redirect($this->u_action);
 			}
 			else
@@ -776,7 +776,7 @@ class main_module
 	*/
 	private function send_trip_report($sfs, $trips_table, array $row)
 	{
-		global $db, $user;
+		global $db, $user, $phpbb_log;
 
 		$evidence = $user->lang('SFSC_HP_EVIDENCE', $user->lang('SFSC_HP_REASON_' . strtoupper($row['trip_reason'])), $user->lang('SFSC_HP_FORM_' . strtoupper($row['trip_form'])));
 
@@ -793,7 +793,7 @@ class main_module
 
 		$db->sql_query('UPDATE ' . $trips_table . ' SET sfs_reported = 1 WHERE trip_id = ' . (int) $row['trip_id']);
 
-		add_log('admin', 'LOG_SFSC_HP_REPORTED', $row['username'], $row['user_ip']);
+		$phpbb_log->add('admin', $user->data['user_id'], $user->ip, 'LOG_SFSC_HP_REPORTED', false, array($row['username'], $row['user_ip']));
 
 		return true;
 	}
