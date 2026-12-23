@@ -16,6 +16,7 @@ table.sfsc-lookup th[scope="row"] {
 	color: inherit;
 	text-transform: none;
 	font-size: 1em;
+	border: none;
 }
 table.sfsc-lookup td.sfsc-state-not_listed,
 table.sfsc-lookup td.sfsc-state-off,
@@ -34,5 +35,6 @@ pre.sfsc-whois-record {
 }
 
 /* IP lookups settings: the privacy list */
-.sfsc-privacy p { font-size: 1.1em; margin: 0.5em 0; }
-.sfsc-privacy ul { margin: 0.5em 0 0.5em 2em; list-style: disc; font-size: 1.1em; line-height: 1.5; }
+.sfsc-privacy p { line-height: 1.5; margin: 0.5em 0; }
+.sfsc-privacy ul { margin: 0.5em 0 0.5em 2em; list-style: disc; }
+.sfsc-privacy li { font-size: 0.85em; line-height: 1.5; }
