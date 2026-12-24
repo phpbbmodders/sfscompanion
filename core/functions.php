@@ -52,6 +52,9 @@ class functions
 	/** @var \phpbb\log\log_interface */
 	protected $log;
 
+	/** @var bans */
+	protected $bans;
+
 	public function __construct(
 		\phpbb\db\driver\driver_interface $db,
 		\phpbb\user $user,
@@ -62,7 +65,8 @@ class functions
 		sfsapi $sfsapi,
 		$phpbb_root_path,
 		$php_ext,
-		\phpbb\log\log_interface $log
+		\phpbb\log\log_interface $log,
+		bans $bans
 	)
 	{
 		$this->db				= $db;
@@ -75,6 +79,7 @@ class functions
 		$this->phpbb_root_path	= $phpbb_root_path;
 		$this->php_ext			= $php_ext;
 		$this->log				= $log;
+		$this->bans				= $bans;
 	}
 
 	/**
@@ -155,7 +160,8 @@ class functions
 	*/
 	public function ban_and_delete($user_id, $username, $ip, $email)
 	{
-		if (!function_exists('user_ban'))
+		// user_delete()
+		if (!function_exists('user_delete'))
 		{
 			include_once($this->phpbb_root_path . 'includes/functions_user.' . $this->php_ext);
 		}
@@ -165,12 +171,13 @@ class functions
 			return false;
 		}
 
-		user_ban('email', $email, 0, 0, 0, $this->user->lang['SFSC_SPAM_REASON'], $this->user->lang['SFSC_SPAM_REASON']);
-		user_ban('user', $username, 0, 0, 0, $this->user->lang['SFSC_SPAM_REASON'], $this->user->lang['SFSC_SPAM_REASON']);
+		$reason = $this->user->lang['SFSC_SPAM_REASON'];
+		$this->bans->ban('email', $email, 0, $reason, $reason);
+		$this->bans->ban('user', $username, 0, $reason, $reason);
 
 		if ($ip)
 		{
-			user_ban('ip', $ip, 0, 0, 0, $this->user->lang['SFSC_SPAM_REASON'], $this->user->lang['SFSC_SPAM_REASON']);
+			$this->bans->ban('ip', $ip, 0, $reason, $reason);
 		}
 
 		user_delete('remove', $user_id);

@@ -85,6 +85,9 @@ class honeypot_listener implements EventSubscriberInterface
 	/** @var string */
 	protected $php_ext;
 
+	/** @var \phpbbmodders\sfscompanion\core\bans */
+	protected $bans;
+
 	public function __construct(
 		\phpbb\config\config $config,
 		\phpbb\request\request_interface $request,
@@ -96,7 +99,8 @@ class honeypot_listener implements EventSubscriberInterface
 		\phpbb\template\template $template,
 		$trips_table,
 		$phpbb_root_path,
-		$php_ext
+		$php_ext,
+		\phpbbmodders\sfscompanion\core\bans $bans
 	)
 	{
 		$this->config				= $config;
@@ -110,6 +114,7 @@ class honeypot_listener implements EventSubscriberInterface
 		$this->trips_table			= $trips_table;
 		$this->phpbb_root_path		= $phpbb_root_path;
 		$this->php_ext				= $php_ext;
+		$this->bans					= $bans;
 	}
 
 	public static function getSubscribedEvents()
@@ -394,38 +399,15 @@ class honeypot_listener implements EventSubscriberInterface
 		$trips = (int) $this->db->sql_fetchfield('trips');
 		$this->db->sql_freeresult($result);
 
-		if ($trips < $threshold || $this->ip_is_banned($trip['user_ip']))
+		if ($trips < $threshold || $this->bans->ip_is_banned($trip['user_ip']))
 		{
 			return;
 		}
 
-		if (!function_exists('user_ban'))
-		{
-			include($this->phpbb_root_path . 'includes/functions_user.' . $this->php_ext);
-		}
-
 		// Ban length is in minutes; 0 is permanent
-		user_ban('ip', $trip['user_ip'], (int) $this->config['sfsc_hp_ban_days'] * 1440, '', false, self::AUTO_BAN_REASON, '');
+		$this->bans->ban('ip', $trip['user_ip'], (int) $this->config['sfsc_hp_ban_days'] * 1440, self::AUTO_BAN_REASON, '');
 
 		$this->db->sql_query('UPDATE ' . $this->trips_table . ' SET ip_banned = 1 WHERE trip_id = ' . (int) $trip_id);
-	}
-
-	/**
-	* @param string $ip
-	* @return bool Whether an active, non-exclusion ban already covers exactly this IP
-	*/
-	protected function ip_is_banned($ip)
-	{
-		$sql = 'SELECT ban_id
-			FROM ' . BANLIST_TABLE . "
-			WHERE ban_ip = '" . $this->db->sql_escape($ip) . "'
-				AND ban_exclude = 0
-				AND (ban_end = 0 OR ban_end > " . time() . ')';
-		$result = $this->db->sql_query_limit($sql, 1);
-		$banned = (bool) $this->db->sql_fetchfield('ban_id');
-		$this->db->sql_freeresult($result);
-
-		return $banned;
 	}
 
 	/**
