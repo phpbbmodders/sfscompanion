@@ -466,19 +466,21 @@ class main_module
 	*/
 	private function honeypot_settings()
 	{
-		global $config, $request, $template, $user, $db;
+		global $config, $request, $template, $user, $phpbb_container;
+
+		/** @var \phpbbmodders\sfscompanion\core\bans $bans */
+		$bans = $phpbb_container->get('phpbbmodders.sfscompanion.core.bans');
+		$auto_ban_reason = \phpbbmodders\sfscompanion\event\honeypot_listener::AUTO_BAN_REASON;
 
 		add_form_key('sfscompanion_honeypot');
 
 		$this->tpl_name = 'acp_sfs_honeypot';
 		$this->page_title = $user->lang('ACP_SFSC_HONEYPOT');
 
-		$auto_ban_where = 'ban_reason = \'' . $db->sql_escape(\phpbbmodders\sfscompanion\event\honeypot_listener::AUTO_BAN_REASON) . '\'';
-
 		if ($request->is_set_post('delete_auto_bans'))
 		{
 			// Nothing to delete: say so straight away rather than asking to confirm
-			if (!$this->count_auto_bans($auto_ban_where) && !$request->is_set_post('confirm'))
+			if (!count($bans->ids_by_reason($auto_ban_reason, true)) && !$request->is_set_post('confirm'))
 			{
 				trigger_error($user->lang('SFSC_HP_AUTO_BANS_DELETED', 0) . adm_back_link($this->u_action));
 			}
@@ -486,24 +488,8 @@ class main_module
 			// confirm_box() provides this action's CSRF protection
 			if (confirm_box(true))
 			{
-				$sql = 'SELECT ban_id
-					FROM ' . BANLIST_TABLE . '
-					WHERE ' . $auto_ban_where;
-				$result = $db->sql_query($sql);
-				$ban_ids = array_map('intval', array_column($db->sql_fetchrowset($result), 'ban_id'));
-				$db->sql_freeresult($result);
-
-				if (count($ban_ids))
-				{
-					if (!function_exists('user_unban'))
-					{
-						global $phpbb_root_path, $phpEx;
-						include($phpbb_root_path . 'includes/functions_user.' . $phpEx);
-					}
-
-					// user_unban() only takes ids, so other bans are never touched
-					user_unban('ip', $ban_ids);
-				}
+				$ban_ids = $bans->ids_by_reason($auto_ban_reason);
+				$bans->unban_ips($ban_ids);
 
 				trigger_error($user->lang('SFSC_HP_AUTO_BANS_DELETED', count($ban_ids)) . adm_back_link($this->u_action));
 			}
@@ -549,28 +535,9 @@ class main_module
 			'SFSC_HP_BAN_DAYS'			=> (int) $config['sfsc_hp_ban_days'],
 			'SFSC_HP_BAN_MATCH'			=> (int) $config['sfsc_hp_ban_match'],
 			'SFSC_HP_BAN_ALL_REASONS'	=> (bool) $config['sfsc_hp_ban_all_reasons'],
-			'SFSC_HP_AUTO_BAN_COUNT'	=> $this->count_auto_bans($auto_ban_where),
+			'SFSC_HP_AUTO_BAN_COUNT'	=> count($bans->ids_by_reason($auto_ban_reason, true)),
 			'U_ACTION'					=> $this->u_action,
 		));
-	}
-
-	/**
-	* @param string $auto_ban_where SQL condition matching the automatic bans
-	* @return int Number of active automatic honeypot bans
-	*/
-	private function count_auto_bans($auto_ban_where)
-	{
-		global $db;
-
-		$sql = 'SELECT COUNT(ban_id) AS bans
-			FROM ' . BANLIST_TABLE . '
-			WHERE ' . $auto_ban_where . '
-				AND (ban_end = 0 OR ban_end > ' . time() . ')';
-		$result = $db->sql_query($sql);
-		$bans = (int) $db->sql_fetchfield('bans');
-		$db->sql_freeresult($result);
-
-		return $bans;
 	}
 
 	/**

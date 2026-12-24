@@ -2,6 +2,13 @@ parameters:
     phpbbmodders.sfscompanion.tables.honeypot_trips: '%core.table_prefix%sfsc_honeypot_trips'
 
 services:
+    phpbbmodders.sfscompanion.core.bans:
+        class: phpbbmodders\sfscompanion\core\bans
+        arguments:
+            - '@dbal.conn'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+
     phpbbmodders.sfscompanion.core.functions:
         class: phpbbmodders\sfscompanion\core\functions
         arguments:
@@ -15,6 +22,7 @@ services:
             - '%core.root_path%'
             - '%core.php_ext%'
             - '@log'
+            - '@phpbbmodders.sfscompanion.core.bans'
 
     phpbbmodders.sfscompanion.core.lookup:
         class: phpbbmodders\sfscompanion\core\lookup
@@ -102,6 +110,7 @@ services:
             - '%phpbbmodders.sfscompanion.tables.honeypot_trips%'
             - '%core.root_path%'
             - '%core.php_ext%'
+            - '@phpbbmodders.sfscompanion.core.bans'
         tags:
             - { name: event.listener }
 
