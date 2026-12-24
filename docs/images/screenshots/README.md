@@ -22,15 +22,27 @@ ACP » Extensions » SFS Companion » Settings sets how many days log entries ar
 
 ## Honeypot
 
-ACP » Extensions » SFS Companion » Honeypot has the hidden-field and minimum-time checks, the automatic IP bans and a button that deletes them.
+ACP » Extensions » SFS Companion » Honeypot has the hidden-field and minimum-time checks for registrations, the login form, posts and private messages, the automatic IP bans and a button that deletes them.
 
-<a href="sfscompanion-acp-honeypot.png"><img src="sfscompanion-acp-honeypot.png" alt="The Honeypot settings page with the honeypot checks, Automatic IP bans and Delete automatic bans sections" width="640" height="531"></a>
+<a href="sfscompanion-acp-honeypot.png"><img src="sfscompanion-acp-honeypot.png" alt="The Honeypot settings page with the honeypot checks, Automatic IP bans and Delete automatic bans sections" width="640" height="571"></a>
+
+## Login form check
+
+**Check the login form** (highlighted) puts the hidden fields on the login page. Only the hidden fields are checked there, not the minimum time, since password managers often send the login form at once. A trip refuses the login without restricting the account named.
+
+<a href="sfscompanion-acp-honeypot-login.png"><img src="sfscompanion-acp-honeypot-login.png" alt="The Honeypot settings with Check the login form highlighted and set to Yes, with its explanation" width="640" height="255"></a>
 
 ## Honeypot trips
 
-ACP » Extensions » SFS Companion » Honeypot trips lists every trip with the form, the check that tripped and how fast the form was sent. **Report** sends a trip to Stop Forum Spam after you confirm it.
+ACP » Extensions » SFS Companion » Honeypot trips lists every trip with the form, the check that tripped and how fast the form was sent. **Report** sends a trip to Stop Forum Spam after you confirm it. A login trip records the username that was tried, but no account or email address, so it can't be reported.
 
-<a href="sfscompanion-acp-honeypot-trips.png"><img src="sfscompanion-acp-honeypot-trips.png" alt="The Honeypot trips log with four trips, one already reported and IP banned, and Report buttons on the others" width="640" height="450"></a>
+<a href="sfscompanion-acp-honeypot-trips.png"><img src="sfscompanion-acp-honeypot-trips.png" alt="The Honeypot trips log with five trips: a login trip for jane_example, one registration already reported and IP banned, and Report buttons on the others" width="640" height="450"></a>
+
+## Private messages from restricted members
+
+Members the honeypot moved into the restricted group can only send private messages to staff: founders, administrators and moderators, or a group made up only of staff. A message to anyone else is refused with this reason.
+
+<a href="sfscompanion-pm-staff-only.png"><img src="sfscompanion-pm-staff-only.png" alt="The Compose message page with regular_member as the recipient and the error: Your account can only send private messages to the board's administrators and moderators" width="640" height="414"></a>
 
 ## IP lookups
 
