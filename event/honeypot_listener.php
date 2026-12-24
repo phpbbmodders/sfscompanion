@@ -13,7 +13,7 @@ namespace phpbbmodders\sfscompanion\event;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
-* Honeypot checks on registration, posting and private messages.
+* Honeypot checks on registration, login, posting and private messages.
 *
 * Two independent bot signals, either one trips detection: hidden fields
 * real users never see or fill in, and a minimum time between showing the
@@ -22,9 +22,12 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 * these events fire, so it can't be forged.
 *
 * Registrations that trip a check are rejected outright, since there's no
-* account to restrict yet. Posts and private messages are allowed to appear
+* account to restrict yet. So are logins, which check only the hidden fields
+* (password managers often submit the login form instantly) and never
+* restrict the account named, which may belong to someone else. Posts and private messages are allowed to appear
 * to succeed (so a scripted bot doesn't detect and adapt), while the account
-* is silently moved into a hidden group that can't post or reply. Staff are
+* is silently moved into a hidden group that can't post or reply, and can
+* send private messages only to staff. Staff are
 * notified when the account already had enough posts to look established.
 *
 * Every trip is logged to the sfsc_honeypot_trips table, with the details
@@ -121,8 +124,11 @@ class honeypot_listener implements EventSubscriberInterface
 	{
 		return array(
 			'core.ucp_register_data_after'				=> 'check_registration',
+			'core.login_box_before'						=> 'check_login',
 			'core.posting_modify_submission_errors'		=> 'check_posting',
-			'core.ucp_pm_compose_modify_parse_after'	=> 'check_pm',
+			// The recipient check runs first, so a PM that trips the honeypot
+			// still appears to go through rather than being refused
+			'core.ucp_pm_compose_modify_parse_after'	=> array(array('limit_restricted_pm', 10), array('check_pm', 0)),
 			'core.modify_posting_auth'					=> 'block_restricted_posting',
 			'core.page_header_after'					=> 'assign_template_vars',
 		);
@@ -156,6 +162,30 @@ class honeypot_listener implements EventSubscriberInterface
 		// Deliberately generic, so a bot can't tell which check it tripped
 		$error[] = $this->language->lang('SFSC_HP_ERROR');
 		$event['error'] = $error;
+	}
+
+	/**
+	* A login that trips a check is refused. Only the hidden fields count:
+	* password managers often fill in and submit the login form instantly.
+	* The account named is never restricted, since a bot may be trying
+	* someone else's username.
+	*
+	* The ACP's re-login and the quick-login boxes have no decoy fields and
+	* are left alone.
+	*
+	* @param \phpbb\event\data $event
+	*/
+	public function check_login($event)
+	{
+		if ($event['admin'] || !$this->request->is_set_post('login') || !$this->config['sfsc_hp_enabled'] || !$this->config['sfsc_hp_check_login'] || !check_form_key('login') || !($reason = $this->detect(false)))
+		{
+			return;
+		}
+
+		$this->log_trip('login', $reason, ANONYMOUS, $this->request->variable('username', '', true), '', '', '');
+
+		// Deliberately generic, so a bot can't tell which check it tripped
+		$event['err'] = $this->language->lang('SFSC_HP_ERROR');
 	}
 
 	/**
@@ -215,6 +245,97 @@ class honeypot_listener implements EventSubscriberInterface
 	}
 
 	/**
+	* Restricted accounts may send private messages only to staff: to
+	* administrators and moderators, including forum moderators, by name,
+	* or to a group whose members are all staff.
+	*
+	* @param \phpbb\event\data $event
+	*/
+	public function limit_restricted_pm($event)
+	{
+		if (!$event['submit'] || empty($this->user->data['is_registered']) || !$this->is_restricted((int) $this->user->data['user_id']))
+		{
+			return;
+		}
+
+		$address_list = $event['address_list'];
+		$user_ids = !empty($address_list['u']) ? array_map('intval', array_keys($address_list['u'])) : array();
+		$group_ids = !empty($address_list['g']) ? array_map('intval', array_keys($address_list['g'])) : array();
+
+		if (!$user_ids && !$group_ids)
+		{
+			// phpBB itself refuses a message with no recipients
+			return;
+		}
+
+		// Everyone the message would reach: the people named and each group's members
+		$recipient_ids = $user_ids;
+
+		if ($group_ids)
+		{
+			$sql = 'SELECT user_id
+				FROM ' . USER_GROUP_TABLE . '
+				WHERE ' . $this->db->sql_in_set('group_id', $group_ids) . '
+					AND user_pending = 0';
+			$result = $this->db->sql_query($sql);
+			while ($row = $this->db->sql_fetchrow($result))
+			{
+				$recipient_ids[] = (int) $row['user_id'];
+			}
+			$this->db->sql_freeresult($result);
+		}
+
+		$recipient_ids = array_unique($recipient_ids);
+
+		if (array_diff($recipient_ids, $this->staff_ids($recipient_ids)))
+		{
+			$error = $event['error'];
+			$error[] = $this->language->lang('SFSC_HP_PM_STAFF_ONLY');
+			$event['error'] = $error;
+		}
+	}
+
+	/**
+	* Which of the given users are staff: founders, and anyone with an
+	* administrator or moderator permission, globally or in any forum.
+	*
+	* @param int[] $user_ids
+	* @return int[]
+	*/
+	protected function staff_ids(array $user_ids)
+	{
+		if (!$user_ids)
+		{
+			return array();
+		}
+
+		$staff = array();
+
+		// Founders have every administrator permission even without a role
+		$sql = 'SELECT user_id
+			FROM ' . USERS_TABLE . '
+			WHERE ' . $this->db->sql_in_set('user_id', $user_ids) . '
+				AND user_type = ' . USER_FOUNDER;
+		$result = $this->db->sql_query($sql);
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$staff[] = (int) $row['user_id'];
+		}
+		$this->db->sql_freeresult($result);
+
+		// One lookup for everyone, whatever the number of users
+		foreach ($this->auth->acl_get_list($user_ids, array('a_', 'm_')) as $options)
+		{
+			foreach ($options as $ids)
+			{
+				$staff = array_merge($staff, array_map('intval', $ids));
+			}
+		}
+
+		return array_unique($staff);
+	}
+
+	/**
 	* Staff are never restricted or banned by the honeypot, though their
 	* trips are still logged (a password manager filling a decoy field, say).
 	*
@@ -240,32 +361,42 @@ class honeypot_listener implements EventSubscriberInterface
 			return;
 		}
 
-		$group_id = $this->get_restricted_group_id();
-
-		if (!$group_id)
-		{
-			return;
-		}
-
-		$sql = 'SELECT group_id
-			FROM ' . USER_GROUP_TABLE . '
-			WHERE user_id = ' . (int) $this->user->data['user_id'] . '
-				AND group_id = ' . (int) $group_id . '
-				AND user_pending = 0';
-		$result = $this->db->sql_query($sql);
-		$restricted = (bool) $this->db->sql_fetchfield('group_id');
-		$this->db->sql_freeresult($result);
-
-		if ($restricted)
+		if ($this->is_restricted((int) $this->user->data['user_id']))
 		{
 			$event['is_authed'] = false;
 		}
 	}
 
 	/**
+	* @param int $user_id
+	* @return bool Whether the user is an approved member of the restricted group
+	*/
+	protected function is_restricted($user_id)
+	{
+		$group_id = $this->get_restricted_group_id();
+
+		if (!$group_id)
+		{
+			return false;
+		}
+
+		$sql = 'SELECT group_id
+			FROM ' . USER_GROUP_TABLE . '
+			WHERE user_id = ' . (int) $user_id . '
+				AND group_id = ' . (int) $group_id . '
+				AND user_pending = 0';
+		$result = $this->db->sql_query($sql);
+		$restricted = (bool) $this->db->sql_fetchfield('group_id');
+		$this->db->sql_freeresult($result);
+
+		return $restricted;
+	}
+
+	/**
+	* @param bool $check_time Whether a too-quick submission counts, as well as the hidden fields
 	* @return string|false 'field' or 'time' if a signal tripped, false otherwise
 	*/
-	protected function detect()
+	protected function detect($check_time = true)
 	{
 		foreach (self::FIELD_NAMES as $field_name)
 		{
@@ -273,6 +404,11 @@ class honeypot_listener implements EventSubscriberInterface
 			{
 				return 'field';
 			}
+		}
+
+		if (!$check_time)
+		{
+			return false;
 		}
 
 		$seconds = $this->submit_seconds();
@@ -301,7 +437,7 @@ class honeypot_listener implements EventSubscriberInterface
 	/**
 	* Record a trip with the details needed to report it to Stop Forum Spam.
 	*
-	* @param string	$form		'register', 'posting' or 'pm'
+	* @param string	$form		'register', 'login', 'posting' or 'pm'
 	* @param string	$reason		'field' or 'time'
 	* @param int	$user_id	the account, or ANONYMOUS
 	* @param string	$username	submitted or account username

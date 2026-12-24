@@ -22,6 +22,13 @@
 			</dd>
 		</dl>
 		<dl>
+			<dt><label>{L_SFSC_HP_CHECK_LOGIN}{L_COLON}</label><br /><span>{L_SFSC_HP_CHECK_LOGIN_EXPLAIN}</span></dt>
+			<dd>
+				<label><input type="radio" class="radio" name="sfsc_hp_check_login" value="1"<!-- IF SFSC_HP_CHECK_LOGIN --> checked="checked"<!-- ENDIF --> /> {L_YES}</label>
+				<label><input type="radio" class="radio" name="sfsc_hp_check_login" value="0"<!-- IF not SFSC_HP_CHECK_LOGIN --> checked="checked"<!-- ENDIF --> /> {L_NO}</label>
+			</dd>
+		</dl>
+		<dl>
 			<dt><label>{L_SFSC_HP_CHECK_POSTING}{L_COLON}</label></dt>
 			<dd>
 				<label><input type="radio" class="radio" name="sfsc_hp_check_posting" value="1"<!-- IF SFSC_HP_CHECK_POSTING --> checked="checked"<!-- ENDIF --> /> {L_YES}</label>
