@@ -59,6 +59,7 @@
 	<fieldset class="display-options">
 		<input class="button2" type="submit" name="delmarked" value="{L_DELETE_MARKED}" />
 		<input class="button2" type="submit" name="delall" value="{L_DELETE_ALL}" />
+		<!-- IF .trip --><p class="small"><a href="#" onclick="marklist('sfs_honeypot_trips', 'mark', true); return false;">{L_MARK_ALL}</a> &bull; <a href="#" onclick="marklist('sfs_honeypot_trips', 'mark', false); return false;">{L_UNMARK_ALL}</a></p><!-- ENDIF -->
 	</fieldset>
 
 	<!-- IF .pagination -->

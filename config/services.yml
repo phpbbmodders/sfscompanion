@@ -40,10 +40,14 @@ services:
             - '@phpbbmodders.sfscompanion.core.lookup'
             - '@phpbbmodders.sfscompanion.core.lookup_display'
             - '%tables.sessions%'
+            - '%tables.posts%'
+            - '%tables.users%'
+            - '%core.php_ext%'
 
     phpbbmodders.sfscompanion.lookup_listener:
         class: phpbbmodders\sfscompanion\event\lookup_listener
         arguments:
+            - '@auth'
             - '@config'
             - '@controller.helper'
             - '@template'

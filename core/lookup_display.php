@@ -37,7 +37,8 @@ class lookup_display
 	/**
 	 * One row per fact.
 	 *
-	 * @param array $results lookup::lookup_all() answer
+	 * @param array $results lookup::lookup_all() answer, optionally with an
+	 *                       sfs_email key holding a lookup::sfs_email() answer
 	 * @return array Rows of LABEL, STATE (a lookup::STATUS_* value, used as a
 	 *               CSS class), VALUE (escaped HTML) and S_WARN (a check
 	 *               raised a concern), ready for assign_block_vars()
@@ -90,19 +91,35 @@ class lookup_display
 			$rows[] = $this->state_row('SFSC_LOOKUP_VPN', $vpn);
 		}
 
-		$sfs = $results['sfs'];
-		if ($sfs['status'] === lookup::STATUS_FOUND)
+		$rows[] = $this->sfs_row('SFSC_LOOKUP_SFS', $results['sfs']);
+
+		// Only the MCP panel looks up the poster's email address; the address itself is never shown
+		if (isset($results['sfs_email']))
 		{
-			$text = $this->language->lang('SFSC_LOOKUP_SFS_LISTED', $sfs['data']['frequency'], $sfs['data']['lastseen']);
-			$text .= $sfs['data']['blacklisted'] ? ' ' . $this->language->lang('SFSC_LOOKUP_SFS_BLACKLISTED') : '';
-			$rows[] = $this->row('SFSC_LOOKUP_SFS', lookup::STATUS_FOUND, $text, true);
-		}
-		else
-		{
-			$rows[] = $this->state_row('SFSC_LOOKUP_SFS', $sfs, 'SFSC_LOOKUP_SFS_NOT_LISTED');
+			$rows[] = $this->sfs_row('SFSC_LOOKUP_SFS_EMAIL', $results['sfs_email']);
 		}
 
 		return $rows;
+	}
+
+	/**
+	 * Row for a Stop Forum Spam lookup (IP or email address).
+	 *
+	 * @param string $label  Language key of the row's label
+	 * @param array  $result lookup::sfs_ip() or lookup::sfs_email() answer
+	 * @return array
+	 */
+	protected function sfs_row(string $label, array $result): array
+	{
+		if ($result['status'] !== lookup::STATUS_FOUND)
+		{
+			return $this->state_row($label, $result, 'SFSC_LOOKUP_SFS_NOT_LISTED');
+		}
+
+		$text = $this->language->lang('SFSC_LOOKUP_SFS_LISTED', $result['data']['frequency'], $result['data']['lastseen']);
+		$text .= $result['data']['blacklisted'] ? ' ' . $this->language->lang('SFSC_LOOKUP_SFS_BLACKLISTED') : '';
+
+		return $this->row($label, lookup::STATUS_FOUND, $text, true);
 	}
 
 	/**

@@ -21,6 +21,7 @@ if (empty($lang) || !is_array($lang))
 
 $lang = array_merge($lang, array(
 	'ACL_M_CHK_SFS'					=> 'Can check users via SFS database',
+	'ACL_M_IP_LOOKUP'				=> 'Can use the IP lookup<br /><em>Also needs “Can view post details”. Admins can always use it.</em>',
 
 	'ACP_SFS_COMPANION'				=> 'SFS Companion',
 	'ACP_SFS_SETTINGS'					=> 'Settings',
@@ -171,7 +172,7 @@ $lang = array_merge($lang, array(
 	'SFSC_HP_IP_BANNED'					=> 'IP banned',
 
 	'ACP_SFSC_LOOKUPS'					=> 'IP lookups',
-	'ACP_SFSC_LOOKUPS_EXPLAIN'			=> 'Which lookups run when staff open an IP address: from the IP links on the Spam blocks, SFS errors and Scan users pages, and from the Whois links on the Who is online page.',
+	'ACP_SFSC_LOOKUPS_EXPLAIN'			=> 'Which lookups run when staff open an IP address: from the IP links on the Spam blocks, SFS errors and Scan users pages, from the Whois links on the Who is online page, and from a post in the MCP.',
 	'SFSC_LOOKUP_PRIVACY'				=> 'Privacy',
 	'SFSC_LOOKUP_PRIVACY_EXPLAIN'		=> 'Each lookup that is switched on sends the IP address to an outside service when staff open it. Mention these services in your board’s privacy policy.',
 	'SFSC_LOOKUP_PRIVACY_WHOIS'			=> '<strong>Whois</strong>: the IP address goes to IANA and the regional registry that owns it (ARIN, RIPE NCC, APNIC, LACNIC or AFRINIC).',
@@ -179,6 +180,7 @@ $lang = array_merge($lang, array(
 	'SFSC_LOOKUP_PRIVACY_LOCATION'		=> '<strong>Location</strong>: the IP address goes to <a href="https://ip-api.com/docs/legal">ip-api.com</a>. Without a key it is sent over plain HTTP, so it is not encrypted on the way.',
 	'SFSC_LOOKUP_PRIVACY_TOR'			=> '<strong>Tor exit check</strong>: nothing is sent. The Tor Project’s public list of exit addresses is downloaded and checked here.',
 	'SFSC_LOOKUP_PRIVACY_SFS'			=> '<strong>Stop Forum Spam</strong>: the IP address goes to <a href="https://www.stopforumspam.com/privacy">Stop Forum Spam</a>, through the Stop Forum Spam extension.',
+	'SFSC_LOOKUP_PRIVACY_SFS_EMAIL'		=> '<strong>Stop Forum Spam email check</strong>: the poster’s email address goes to <a href="https://www.stopforumspam.com/privacy">Stop Forum Spam</a> when moderators open a post in the MCP. The address itself is not shown to them.',
 	'SFSC_LOOKUP_PRIVACY_VPN'			=> '<strong>VPN check</strong>: the IP address goes to <a href="https://ipapi.is/privacy.html">ipapi.is</a>.',
 	'SFSC_LOOKUP_PRIVACY_MAP'			=> '<strong>Embedded map</strong>: the location’s coordinates go to Google, from the browser of the admin viewing the Who is online lookup.',
 	'SFSC_LOOKUP_PRIVACY_STORAGE'		=> 'Answers are kept only in the board’s cache, under hashed names, until the cache time below runs out or the cache is purged. Lookups are not logged.',
@@ -205,6 +207,10 @@ $lang = array_merge($lang, array(
 	'SFSC_LOOKUP_OVERLAY_EXPLAIN'		=> 'The Whois links on the Who is online page open the IP lookup on top of the page instead of in a popup window. Admins only, as before.',
 	'SFSC_LOOKUP_MAP'					=> 'Embedded map',
 	'SFSC_LOOKUP_MAP_EXPLAIN'			=> 'Show a Google map of the location on the Who is online lookup. The map is loaded from Google by the viewing admin’s browser. A plain link to the map is always shown.',
+	'SFSC_LOOKUP_MCP'					=> 'Moderator Control Panel',
+	'SFSC_LOOKUP_MCP_EXPLAIN'			=> 'Moderators with “Can use the IP lookup” see the lookups under the post text of a post’s details, its report and its approval page, and the post’s IP link opens the full lookup.',
+	'SFSC_LOOKUP_SFS_EMAIL'				=> 'Stop Forum Spam email check',
+	'SFSC_LOOKUP_SFS_EMAIL_EXPLAIN'		=> 'Also check the poster’s email address at Stop Forum Spam. Members only; the address is not shown.',
 	'SFSC_LOOKUP_CACHE'					=> 'Cache',
 	'SFSC_LOOKUP_CACHE_TTL'				=> 'Lookup cache time',
 	'SFSC_LOOKUP_CACHE_TTL_EXPLAIN'		=> 'How long answers are kept before the services are asked again. 0 keeps nothing. Failed lookups are tried again after 2 minutes.',
@@ -243,6 +249,11 @@ $lang = array_merge($lang, array(
 	'SFSC_LOOKUP_WHOIS_FROM'			=> 'From',
 	'SFSC_LOOKUP_NO_SESSION'			=> 'This visitor is no longer online, so their IP address isn’t known.',
 	'SFSC_LOOKUP_VIEW_MAP'				=> 'View the location on a map',
+	'SFSC_LOOKUP_NO_IP'					=> 'This post has no IP address to look up.',
+	'SFSC_LOOKUP_LOADING'				=> 'Looking up the poster’s IP address…',
+	'SFSC_LOOKUP_LOAD_FAILED'			=> 'The IP lookup couldn’t be loaded.',
+	'SFSC_LOOKUP_OPEN_PAGE'				=> 'Open the full IP lookup',
+	'SFSC_LOOKUP_BACK_TO_POST'			=> 'Back to the post details',
 
 	'SFSC_NOTIFICATION_TYPE_HP_RESTRICTED'	=> 'A member tripped the honeypot and was restricted',
 	'SFSC_NOTIFICATION_HP_RESTRICTED'		=> '<strong>%1$s</strong> (%2$d posts) tripped the honeypot and was restricted. This may be a compromised account or a false positive.',

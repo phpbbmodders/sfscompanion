@@ -810,7 +810,7 @@ class main_module
 				trigger_error($user->lang['FORM_INVALID'] . adm_back_link($this->u_action), E_USER_WARNING);
 			}
 
-			foreach (array('whois', 'hostname', 'location', 'tor', 'sfs_ip', 'vpn', 'overlay', 'map') as $service)
+			foreach (array('whois', 'hostname', 'location', 'tor', 'sfs_ip', 'sfs_email', 'vpn', 'overlay', 'map') as $service)
 			{
 				$config->set('sfsc_lookup_' . $service, $request->variable('sfsc_lookup_' . $service, 0) ? 1 : 0);
 			}
@@ -839,6 +839,7 @@ class main_module
 			'SFSC_LOOKUP_LOCATION_KEY'	=> $config['sfsc_lookup_location_key'],
 			'SFSC_LOOKUP_TOR'			=> (bool) $config['sfsc_lookup_tor'],
 			'SFSC_LOOKUP_SFS_IP'		=> (bool) $config['sfsc_lookup_sfs_ip'],
+			'SFSC_LOOKUP_SFS_EMAIL'		=> (bool) $config['sfsc_lookup_sfs_email'],
 			'SFSC_LOOKUP_VPN'			=> (bool) $config['sfsc_lookup_vpn'],
 			'SFSC_LOOKUP_VPN_KEY'		=> $config['sfsc_lookup_vpn_key'],
 			'SFSC_LOOKUP_OVERLAY'		=> (bool) $config['sfsc_lookup_overlay'],

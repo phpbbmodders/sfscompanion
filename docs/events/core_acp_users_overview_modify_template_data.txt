@@ -1,0 +1,60 @@
+PROJECT: phpBB (PHPBB)
+ISSUE TYPE: Improvement
+SUMMARY: New PHP event: core.acp_users_overview_modify_template_data
+PRIORITY: Minor
+COMPONENT: Events
+AFFECTS VERSION: 3.3.x
+
+TYPE
+====
+PHP event
+
+LOCATION
+========
+includes/acp/acp_users.php, mode "overview", around line 1134. The
+template data passed to $template->assign_vars(array(...)) at the end
+of the overview display would first be built into a variable, then
+passed through the new event, then assigned:
+
+	$template_data = array(
+		'L_NAME_CHARS_EXPLAIN'	=> ...,
+		...
+		'U_WHOIS'				=> $this->u_action . "&amp;action=whois&amp;user_ip={$user_row['user_ip']}",
+		...
+		'USER_INACTIVE_REASON'	=> $inactive_reason,
+	);
+
+	/**
+	* Modify the template data of the user overview page in the ACP
+	*
+	* @event core.acp_users_overview_modify_template_data
+	* @var	array	user_row		Array with user data
+	* @var	array	template_data	Template data of the overview page
+	* @since 3.3.x
+	*/
+	$vars = array('user_row', 'template_data');
+	extract($phpbb_dispatcher->trigger_event('core.acp_users_overview_modify_template_data', compact($vars)));
+
+	$template->assign_vars($template_data);
+
+The same change applies unchanged to master (4.0).
+
+PURPOSE
+=======
+The overview's existing events (core.acp_users_display_overview and
+core.acp_users_overview_modify_data) all run before the template data
+is assigned, so an extension can't change any of the overview's links
+or values: anything it assigns is overwritten by the assign_vars() call
+that follows. The MCP post details (core.mcp_post_template_data), the
+MCP report details (core.mcp_report_template_data) and Who is online
+(core.viewonline_modify_user_row) already pass their template data
+through an event in the same way.
+
+USE CASE
+========
+phpbbmodders/sfscompanion has an IP lookup page (registry Whois,
+reverse DNS, location, Tor exit check, Stop Forum Spam). It already
+replaces the Whois links on the Who is online page and on the MCP post
+details with it, through the events above. The registration IP's Whois
+link on the ACP user overview (U_WHOIS) is the one place it can't
+reach without overriding acp_users_overview.html.

@@ -7,3 +7,15 @@ phpbbmodders_sfscompanion_lookup_session:
     defaults: { _controller: phpbbmodders.sfscompanion.controller.lookup:session }
     requirements:
         session_id: '[a-f0-9]{32}'
+
+phpbbmodders_sfscompanion_lookup_post:
+    path: /sfs-companion/lookup/post/{post_id}
+    defaults: { _controller: phpbbmodders.sfscompanion.controller.lookup:post }
+    requirements:
+        post_id: '\d+'
+
+phpbbmodders_sfscompanion_lookup_post_panel:
+    path: /sfs-companion/lookup/post/{post_id}/panel
+    defaults: { _controller: phpbbmodders.sfscompanion.controller.lookup:post_panel }
+    requirements:
+        post_id: '\d+'

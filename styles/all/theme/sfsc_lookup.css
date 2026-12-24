@@ -1,12 +1,14 @@
-/* SFS Companion: IP lookup page on the board (Who is online overlay or popup) */
+/* SFS Companion: IP lookup page on the board (Who is online overlay or popup) and the MCP lookup panel */
 
-table.sfsc-lookup th[scope="row"] {
+/* table1 outranks prosilver's italic ".panel-container table.table1 tbody th" in the MCP */
+table.table1.sfsc-lookup th[scope="row"] {
 	width: 30%;
 	text-align: left;
 	text-transform: none;
 	background: none;
 	color: inherit;
 	font-size: 1em;
+	font-style: normal;
 	border: 0;
 }
 
@@ -44,4 +46,16 @@ pre.sfsc-whois-record {
 	width: 100%;
 	height: 300px;
 	border: 0;
+}
+
+/* MCP: the lookup panel under the post text */
+.sfsc-lookup-panel h3 {
+	margin-top: 0;
+}
+
+.sfsc-whois-details summary {
+	display: list-item;
+	cursor: pointer;
+	font-weight: bold;
+	margin: 0.5em 0;
 }

@@ -23,7 +23,8 @@ use phpbbmodders\stopforumspam\core\sfsapi;
  * - Location: ip-api.com (free tier over HTTP, or the pro service with a key).
  * - Tor: the Tor Project's exit list, downloaded and checked locally.
  * - VPN: VPN, proxy and datacenter flags from ipapi.is (needs a key).
- * - Stop Forum Spam: through phpbbmodders/stopforumspam's own API service.
+ * - Stop Forum Spam: IP and email addresses, through phpbbmodders/stopforumspam's
+ *   own API service.
  *
  * Every lookup returns array('status' => ..., 'data' => array(), 'error' => '')
  * with one of the STATUS_* values, so "not listed" and "couldn't check" never
@@ -459,7 +460,47 @@ class lookup
 			return $this->result(self::STATUS_PRIVATE);
 		}
 
-		$cached = $this->cache_get('sfs_ip', $ip);
+		return $this->sfs_query('ip', $ip);
+	}
+
+	/**
+	 * Look an email address up at Stop Forum Spam, through
+	 * phpbbmodders/stopforumspam.
+	 *
+	 * Sends the plain address: Stop Forum Spam's hashed-email lookup has been
+	 * reported to answer "not listed" for listed addresses.
+	 *
+	 * @param string $email Email address
+	 * @return array Lookup result, as sfs_ip(); failed for an invalid address
+	 */
+	public function sfs_email(string $email): array
+	{
+		if (!$this->config['sfsc_lookup_sfs_email'])
+		{
+			return $this->result(self::STATUS_OFF);
+		}
+
+		$email = strtolower(trim($email));
+		if (!filter_var($email, FILTER_VALIDATE_EMAIL))
+		{
+			return $this->result(self::STATUS_FAILED, array(), 'invalid address');
+		}
+
+		return $this->sfs_query('email', $email);
+	}
+
+	/**
+	 * Ask Stop Forum Spam about one IP or email address, through the cache.
+	 *
+	 * @param string $field "ip" or "email"
+	 * @param string $value The address, already validated
+	 * @return array Lookup result
+	 */
+	protected function sfs_query(string $field, string $value): array
+	{
+		$type = 'sfs_' . $field;
+
+		$cached = $this->cache_get($type, $value);
 		if ($cached !== false)
 		{
 			return $cached;
@@ -467,21 +508,23 @@ class lookup
 
 		// Returns the JSON answer, false when Stop Forum Spam can't be reached,
 		// or JSON keyed by sfsapi::CURL_ERROR_KEY on a cURL error
-		$response = $this->sfsapi->sfsapi('query', '', $ip, '');
+		$response = ($field === 'ip')
+			? $this->sfsapi->sfsapi('query', '', $value, '')
+			: $this->sfsapi->sfsapi('query', '', '', $value);
 		$data = is_string($response) ? json_decode($response, true) : null;
 
-		if (!is_array($data) || (int) ($data['success'] ?? 0) !== 1 || !isset($data['ip']) || !is_array($data['ip']))
+		if (!is_array($data) || (int) ($data['success'] ?? 0) !== 1 || !isset($data[$field]) || !is_array($data[$field]))
 		{
-			return $this->cache_error('sfs_ip', $ip, ($response === false) ? 'request failed' : 'invalid response');
+			return $this->cache_error($type, $value, ($response === false) ? 'request failed' : 'invalid response');
 		}
 
-		$entry = $data['ip'];
+		$entry = $data[$field];
 		if (empty($entry['appears']))
 		{
-			return $this->cache_put('sfs_ip', $ip, $this->result(self::STATUS_NOT_LISTED));
+			return $this->cache_put($type, $value, $this->result(self::STATUS_NOT_LISTED));
 		}
 
-		return $this->cache_put('sfs_ip', $ip, $this->result(self::STATUS_FOUND, array(
+		return $this->cache_put($type, $value, $this->result(self::STATUS_FOUND, array(
 			'frequency'		=> (int) ($entry['frequency'] ?? 0),
 			'lastseen'		=> is_string($entry['lastseen'] ?? null) ? $entry['lastseen'] : '',
 			'blacklisted'	=> $this->sfs_blacklisted($entry),
@@ -791,7 +834,7 @@ class lookup
 	 * seconds and cache file names would reveal the addresses looked up.
 	 *
 	 * @param string $type Kind of answer
-	 * @param string $ip   Address it is for
+	 * @param string $ip   Address it is for (an email address for sfs_email)
 	 * @return string
 	 */
 	public function cache_key(string $type, string $ip): string

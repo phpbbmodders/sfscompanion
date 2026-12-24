@@ -12,7 +12,7 @@ Companion tools for the Stop Forum Spam extension: browse what it blocked, look 
 - **Honeypot** — hidden fields real users never see, plus a minimum time between showing a form and submitting it, on registration, posting and private messages. Registrations that trip a check are rejected. On posts and PMs the account is quietly moved into a hidden group that can't post or reply, and staff are notified if it already had enough posts to look established. The honeypot can be turned off entirely, or per form. Administrators and moderators are never restricted or banned; their trips are still logged.
 - **Honeypot trips** — an ACP log of every trip with the username, email, IP, browser, which check tripped and how fast the form was sent, plus the subject and an excerpt for posts and PMs. A **Report** button sends a trip to Stop Forum Spam after you confirm it; trips are deleted automatically after 30 days by default.
 - **Automatic IP bans** — after a set number of trips (3 within 24 hours by default) from the same IP, or optionally the same IP and email, or the same IP, email or username, the IP is banned for 30 days (adjustable, or permanent). By default only hidden-field trips count. The bans carry the admin-side reason `SFS Companion honeypot auto-ban` and show the visitor no reason, and one button in the ACP deletes all of them while leaving other bans alone.
-- **IP lookups** — the IP links on the Spam blocks, SFS errors and Scan users pages, and the Whois links on the Who is online page (in an in-page overlay, admins only), open one page with the address's Whois summary (autonomous system, network, organisation, abuse contact) and full record, host name, location, Tor exit check, Stop Forum Spam listing and, with an ipapi.is key, VPN check. Each service can be switched off, answers are cached for an adjustable time, and private addresses are never sent anywhere.
+- **IP lookups** — the IP links on the Spam blocks, SFS errors and Scan users pages, the Whois links on the Who is online page (in an in-page overlay, admins only) and the post IP link in the MCP open one page with the address's Whois summary (autonomous system, network, organisation, abuse contact) and full record, host name, location, Tor exit check, Stop Forum Spam listing and, with an ipapi.is key, VPN check. The MCP post details, report details and approval pages also show the lookups under the post text, loaded after the page, for moderators with the new **Can use the IP lookup** permission; that panel can also check the poster's email address at Stop Forum Spam. Each service can be switched off, answers are cached for an adjustable time, and private addresses are never sent anywhere.
 
 ## Screenshots
 
@@ -23,6 +23,8 @@ Companion tools for the Stop Forum Spam extension: browse what it blocked, look 
 <a href="docs/images/screenshots/sfscompanion-acp-lookup.png"><img src="docs/images/screenshots/sfscompanion-acp-lookup.png" alt="The IP lookup page for 8.8.8.8 with the Whois summary, location, Tor, VPN and Stop Forum Spam results" width="640" height="450"></a>
 
 <a href="docs/images/screenshots/sfscompanion-viewonline-lookup.png"><img src="docs/images/screenshots/sfscompanion-viewonline-lookup.png" alt="The IP lookup for 8.8.8.8 open in an overlay on the Who is online page" width="640" height="450"></a>
+
+<a href="docs/images/screenshots/sfscompanion-mcp-lookup.png"><img src="docs/images/screenshots/sfscompanion-mcp-lookup.png" alt="A post in the MCP with the IP lookup for 8.8.8.8 under the post text" width="640" height="336"></a>
 
 <a href="docs/images/screenshots/sfscompanion-acp-honeypot.png"><img src="docs/images/screenshots/sfscompanion-acp-honeypot.png" alt="The Honeypot settings page in the ACP" width="640" height="531"></a>
 
@@ -51,9 +53,15 @@ The honeypot is now part of SFS Companion. Disable and delete the data of the ol
 
 The Who is online lookup is also part of SFS Companion. [phpbbmodders/whois](https://github.com/phpbbmodders/whois) stays available on its own for boards that only want the Whois lookup. To switch to SFS Companion, disable and delete the data of the **Whois Lookup** extension, then delete `/ext/phpbbmodders/whois`; both replace the same Whois link, so don't keep them enabled together. Its settings are not carried over: set them again under **IP lookups**.
 
+### Coming from MCP Post details enhanced
+
+The MCP lookup panel replaces Peculiar_Investor's **MCP Post details enhanced** (`claudeai/mcpipinfo`). Update SFS Companion first: its migration copies that extension's settings when they are still in the database (its ip-api.com key, its location and Stop Forum Spam switches, its email check and its cache time, hours turned into minutes). Then disable **MCP Post details enhanced**, delete its data, and delete `/ext/claudeai/mcpipinfo`. If you deleted its data before updating, set the options again under **IP lookups**.
+
+The panel needs **Can view post details** in the forum, as before, plus the new **Can use the IP lookup** permission (or any admin permission). The Standard and Full Moderator roles get it; give it to custom moderator roles under **ACP → Permissions** if they should see the panel.
+
 ## Privacy
 
-The IP lookups send the address being looked up to outside services, only when staff open it, and only for the services switched on under **ACP → Extensions → SFS Companion → IP lookups**:
+The IP lookups send the address being looked up to outside services, only when staff open it (or, in the MCP, open a post), and only for the services switched on under **ACP → Extensions → SFS Companion → IP lookups**:
 
 | Lookup | Sent to | On by default |
 |--------|---------|---------------|
@@ -62,6 +70,7 @@ The IP lookups send the address being looked up to outside services, only when s
 | Location | [ip-api.com](https://ip-api.com/docs/legal), over plain HTTP unless a paid key is set | Yes |
 | Tor exit check | Nothing: the [Tor Project](https://www.torproject.org/about/privacy_policy/)'s public exit list is downloaded and checked locally | Yes |
 | Stop Forum Spam | [Stop Forum Spam](https://www.stopforumspam.com/privacy), through the Stop Forum Spam extension | Yes |
+| Stop Forum Spam email check (MCP only) | [Stop Forum Spam](https://www.stopforumspam.com/privacy), the poster's email address; it isn't shown to moderators | No |
 | VPN check | [ipapi.is](https://ipapi.is/privacy.html); needs a key | No |
 | Embedded map on the Who is online lookup | Google, from the viewing admin's browser (the location's coordinates) | No |
 

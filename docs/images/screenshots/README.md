@@ -34,9 +34,9 @@ ACP » Extensions » SFS Companion » Honeypot trips lists every trip with the f
 
 ## IP lookups
 
-ACP » Extensions » SFS Companion » IP lookups switches each lookup service on or off, takes the optional ip-api.com and ipapi.is keys, turns the Who is online overlay and embedded map on or off, and sets how long answers are cached. The privacy box names every service an address is sent to.
+ACP » Extensions » SFS Companion » IP lookups switches each lookup service on or off, takes the optional ip-api.com and ipapi.is keys, turns the MCP email check, the Who is online overlay and the embedded map on or off, and sets how long answers are cached. The privacy box names every service an address is sent to.
 
-<a href="sfscompanion-acp-lookups.png"><img src="sfscompanion-acp-lookups.png" alt="The IP lookups settings page with the Privacy box, a Yes/No switch for each service, two API key fields, the Who is online overlay and map switches, and the cache times" width="640" height="617"></a>
+<a href="sfscompanion-acp-lookups.png"><img src="sfscompanion-acp-lookups.png" alt="The IP lookups settings page with the Privacy box, a Yes/No switch for each service, two API key fields, the Moderator Control Panel email check, the Who is online overlay and map switches, and the cache times" width="640" height="688"></a>
 
 ## IP lookup page
 
@@ -49,6 +49,12 @@ The IP links on the Spam blocks, SFS errors and Scan users pages open every look
 On the Who is online page, the Whois link next to a visitor's IP address opens the same lookup on top of the page (admins only). The overlay can be turned off under IP lookups, and the link then opens phpBB's popup window as before.
 
 <a href="sfscompanion-viewonline-lookup.png"><img src="sfscompanion-viewonline-lookup.png" alt="The Who is online page dimmed behind an overlay showing the IP lookup for 8.8.8.8, with the summary rows, a link to view the location on a map and the start of the ARIN Whois record" width="640" height="450"></a>
+
+## MCP lookup panel
+
+In the MCP, a post's details, report and approval pages show the IP lookup under the post text for moderators with **Can use the IP lookup**. The panel loads after the page, and the Whois record opens when clicked.
+
+<a href="sfscompanion-mcp-lookup.png"><img src="sfscompanion-mcp-lookup.png" alt="A post in the MCP with the IP lookup for 8.8.8.8 under the post text: the summary rows, Stop Forum Spam results, a map link and the closed Whois record" width="640" height="336"></a>
 
 ## Profile lookup link
 
