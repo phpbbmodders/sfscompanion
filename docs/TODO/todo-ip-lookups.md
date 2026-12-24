@@ -2,10 +2,6 @@
 
 The lookup service (`core/lookup.php`), its ACP settings page, the ACP lookup page and the Who is online lookup (overlay and popup) are built. What's left of merging [phpbbmodders/whois](https://github.com/phpbbmodders/whois) and Peculiar_Investor's **MCP Post details enhanced** into SFS Companion:
 
-## Archive phpbbmodders/whois
-
-- The Who is online overlay is now part of SFS Companion. Archive phpbbmodders/whois, pointing its README at SFS Companion.
-
 ## MCP post details panel
 
 - A lookup panel under the post text in the MCP post details (`mcp_post_text_after`), loaded after the page from a Companion route keyed by post id, with a plain link when JavaScript is off.

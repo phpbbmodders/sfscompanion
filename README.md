@@ -49,7 +49,7 @@ The honeypot is now part of SFS Companion. Disable and delete the data of the ol
 
 ### Coming from phpbbmodders/whois
 
-The Who is online lookup is now part of SFS Companion. Disable and delete the data of the old **Whois Lookup** extension, then delete `/ext/phpbbmodders/whois`; both replace the same Whois link, so don't keep them enabled together. Its settings are not carried over: set them again under **IP lookups**.
+The Who is online lookup is also part of SFS Companion. [phpbbmodders/whois](https://github.com/phpbbmodders/whois) stays available on its own for boards that only want the Whois lookup. To switch to SFS Companion, disable and delete the data of the **Whois Lookup** extension, then delete `/ext/phpbbmodders/whois`; both replace the same Whois link, so don't keep them enabled together. Its settings are not carried over: set them again under **IP lookups**.
 
 ## Privacy
 
