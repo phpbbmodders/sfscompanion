@@ -26,7 +26,7 @@ Companion tools for the Stop Forum Spam extension: browse what it blocked, look 
 
 <a href="docs/images/screenshots/sfscompanion-mcp-lookup.png"><img src="docs/images/screenshots/sfscompanion-mcp-lookup.png" alt="A post in the MCP with the IP lookup for 8.8.8.8 under the post text" width="640" height="336"></a>
 
-<a href="docs/images/screenshots/sfscompanion-acp-honeypot.png"><img src="docs/images/screenshots/sfscompanion-acp-honeypot.png" alt="The Honeypot settings page in the ACP" width="640" height="531"></a>
+<a href="docs/images/screenshots/sfscompanion-acp-honeypot.png"><img src="docs/images/screenshots/sfscompanion-acp-honeypot.png" alt="The Honeypot settings page in the ACP" width="640" height="571"></a>
 
 <a href="docs/images/screenshots/sfscompanion-profile-link.png"><img src="docs/images/screenshots/sfscompanion-profile-link.png" alt="The Stop Forum Spam lookup button on a member's profile, highlighted" width="640" height="53"></a>
 
