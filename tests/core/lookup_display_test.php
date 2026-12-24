@@ -152,4 +152,19 @@ class lookup_display_test extends \phpbb_test_case
 
 		$this->assertSame(array('server' => '', 'record' => ''), $this->display->record($results));
 	}
+
+	public function test_email_row_only_when_the_email_was_looked_up()
+	{
+		$results = $this->results();
+		$this->assertNotContains('SFSC_LOOKUP_SFS_EMAIL', array_column($this->display->rows($results), 'LABEL'));
+
+		$results['sfs_email'] = $this->answer(lookup::STATUS_FOUND, array('frequency' => 2, 'lastseen' => '2026-12-02 08:00:00', 'blacklisted' => false));
+		$email = $this->row($this->display->rows($results), 'SFSC_LOOKUP_SFS_EMAIL');
+
+		$this->assertTrue($email['S_WARN']);
+		$this->assertSame('SFSC_LOOKUP_SFS_LISTED(2, 2026-12-02 08:00:00)', $email['VALUE']);
+
+		$results['sfs_email'] = $this->answer(lookup::STATUS_OFF);
+		$this->assertSame('off', $this->row($this->display->rows($results), 'SFSC_LOOKUP_SFS_EMAIL')['STATE']);
+	}
 }

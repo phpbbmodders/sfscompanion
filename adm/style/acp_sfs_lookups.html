@@ -14,6 +14,7 @@
 		<li>{L_SFSC_LOOKUP_PRIVACY_LOCATION}</li>
 		<li>{L_SFSC_LOOKUP_PRIVACY_TOR}</li>
 		<li>{L_SFSC_LOOKUP_PRIVACY_SFS}</li>
+		<li>{L_SFSC_LOOKUP_PRIVACY_SFS_EMAIL}</li>
 		<li>{L_SFSC_LOOKUP_PRIVACY_VPN}</li>
 		<li>{L_SFSC_LOOKUP_PRIVACY_MAP}</li>
 	</ul>
@@ -72,6 +73,18 @@
 		<dl>
 			<dt><label for="sfsc_lookup_vpn_key">{L_SFSC_LOOKUP_VPN_KEY}{L_COLON}</label><br /><span>{L_SFSC_LOOKUP_VPN_KEY_EXPLAIN}</span></dt>
 			<dd><input type="text" id="sfsc_lookup_vpn_key" name="sfsc_lookup_vpn_key" value="{SFSC_LOOKUP_VPN_KEY}" maxlength="128" size="40" autocomplete="off" spellcheck="false" /></dd>
+		</dl>
+	</fieldset>
+
+	<fieldset>
+		<legend>{L_SFSC_LOOKUP_MCP}</legend>
+		<p>{L_SFSC_LOOKUP_MCP_EXPLAIN}</p>
+		<dl>
+			<dt><label>{L_SFSC_LOOKUP_SFS_EMAIL}{L_COLON}</label><br /><span>{L_SFSC_LOOKUP_SFS_EMAIL_EXPLAIN}</span></dt>
+			<dd>
+				<label><input type="radio" class="radio" name="sfsc_lookup_sfs_email" value="1"<!-- IF SFSC_LOOKUP_SFS_EMAIL --> checked="checked"<!-- ENDIF --> /> {L_YES}</label>
+				<label><input type="radio" class="radio" name="sfsc_lookup_sfs_email" value="0"<!-- IF not SFSC_LOOKUP_SFS_EMAIL --> checked="checked"<!-- ENDIF --> /> {L_NO}</label>
+			</dd>
 		</dl>
 	</fieldset>
 

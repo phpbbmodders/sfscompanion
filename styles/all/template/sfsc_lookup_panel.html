@@ -1,0 +1,27 @@
+<h3>{L_SFSC_LOOKUP_TITLE}<!-- IF SFSC_LOOKUP_IP -->{L_COLON} {SFSC_LOOKUP_IP}<!-- ENDIF --></h3>
+
+<!-- IF SFSC_LOOKUP_ERROR -->
+<p class="error">{SFSC_LOOKUP_ERROR}</p>
+<!-- ENDIF -->
+
+<!-- IF .sfsc_lookup -->
+<table class="table1 sfsc-lookup">
+	<caption class="sr-only">{L_SFSC_LOOKUP_TITLE}{L_COLON} {SFSC_LOOKUP_IP}</caption>
+	<tbody>
+	<!-- BEGIN sfsc_lookup -->
+		<tr class="<!-- IF sfsc_lookup.S_ROW_COUNT is even -->bg1<!-- ELSE -->bg2<!-- ENDIF -->">
+			<th scope="row">{sfsc_lookup.LABEL}</th>
+			<td class="sfsc-state-{sfsc_lookup.STATE}<!-- IF sfsc_lookup.S_WARN --> sfsc-warn<!-- ENDIF -->">{sfsc_lookup.VALUE}</td>
+		</tr>
+	<!-- END sfsc_lookup -->
+	</tbody>
+</table>
+<!-- IF U_SFSC_LOOKUP_MAP --><p><a href="{U_SFSC_LOOKUP_MAP}" target="_blank" rel="noopener noreferrer">{L_SFSC_LOOKUP_VIEW_MAP}</a></p><!-- ENDIF -->
+<!-- ENDIF -->
+
+<!-- IF SFSC_LOOKUP_WHOIS_RECORD -->
+<details class="sfsc-whois-details">
+	<summary>{L_SFSC_LOOKUP_WHOIS_RECORD} ({L_SFSC_LOOKUP_WHOIS_FROM} {SFSC_LOOKUP_WHOIS_SERVER})</summary>
+	<pre class="sfsc-whois-record">{SFSC_LOOKUP_WHOIS_RECORD}</pre>
+</details>
+<!-- ENDIF -->

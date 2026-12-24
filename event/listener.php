@@ -79,6 +79,7 @@ class listener implements EventSubscriberInterface
 	{
 		$permissions = $event['permissions'];
 		$permissions['m_chk_sfs'] = array('lang' => 'ACL_M_CHK_SFS', 'cat' => 'misc');
+		$permissions['m_ip_lookup'] = array('lang' => 'ACL_M_IP_LOOKUP', 'cat' => 'misc');
 		$event['permissions'] = $permissions;
 	}
 

@@ -1,8 +1,12 @@
-# IP lookups: remaining work
+# Completed TODOs
+
+## IP lookups: remaining work
+
+Completed: 12/23/2026
 
 The lookup service (`core/lookup.php`), its ACP settings page, the ACP lookup page and the Who is online lookup (overlay and popup) are built. What's left of merging [phpbbmodders/whois](https://github.com/phpbbmodders/whois) and Peculiar_Investor's **MCP Post details enhanced** into SFS Companion:
 
-## MCP post details panel
+### MCP post details panel
 
 - A lookup panel under the post text in the MCP post details (`mcp_post_text_after`), loaded after the page from a Companion route keyed by post id, with a plain link when JavaScript is off.
 - Replace the MCP IP link through `core.mcp_post_template_data`. The "other users from this IP" links have no event and stay as they are.
@@ -12,3 +16,5 @@ The lookup service (`core/lookup.php`), its ACP settings page, the ACP lookup pa
 - README section "Coming from MCP Post details enhanced".
 - Check whether the ACP user overview's IP link can be pointed at the lookup page without a core change; if not, document the missing event under `docs/events/`.
 - Optional: the same panel on report details.
+
+Outcome: all built in SFS Companion 1.2.0-dev. The panel is also shown on the approval details page. ROLE_ADMIN_FULL was not given `m_ip_lookup`: any admin permission already passes the check. The ACP user overview's IP link can't be changed without a core event, requested in `docs/events/core_acp_users_overview_modify_template_data.txt`.

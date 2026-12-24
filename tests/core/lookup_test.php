@@ -102,6 +102,7 @@ class lookup_test extends \phpbb_test_case
 			'sfsc_lookup_location_key'	=> '',
 			'sfsc_lookup_tor'			=> 1,
 			'sfsc_lookup_sfs_ip'		=> 1,
+			'sfsc_lookup_sfs_email'		=> 1,
 			'sfsc_lookup_vpn'			=> 0,
 			'sfsc_lookup_vpn_key'		=> '',
 			'sfsc_lookup_cache_ttl'		=> 60,
@@ -305,6 +306,51 @@ class lookup_test extends \phpbb_test_case
 		{
 			$this->assertSame($blacklisted, $result['data']['blacklisted']);
 		}
+	}
+
+	public function test_sfs_email_sends_only_the_address_in_lower_case()
+	{
+		$this->sfsapi->expects($this->once())->method('sfsapi')->with('query', '', '', 'spammer@example.com')
+			->willReturn(json_encode(array('success' => 1, 'email' => array('appears' => 1, 'frequency' => 4, 'lastseen' => '2026-11-30 12:00:00'))));
+
+		$result = $this->lookup->sfs_email(' Spammer@Example.COM ');
+
+		$this->assertSame(lookup::STATUS_FOUND, $result['status']);
+		$this->assertSame(4, $result['data']['frequency']);
+		$this->assertSame('2026-11-30 12:00:00', $result['data']['lastseen']);
+	}
+
+	public function test_sfs_email_not_listed_and_cached_under_a_hashed_name()
+	{
+		$this->sfsapi->expects($this->once())->method('sfsapi')
+			->willReturn(json_encode(array('success' => 1, 'email' => array('appears' => 0, 'frequency' => 0))));
+
+		$this->assertSame(lookup::STATUS_NOT_LISTED, $this->lookup->sfs_email('member@example.com')['status']);
+		$this->assertSame(lookup::STATUS_NOT_LISTED, $this->lookup->sfs_email('member@example.com')['status']);
+
+		$this->assertArrayHasKey($this->lookup->cache_key('sfs_email', 'member@example.com'), $this->cached);
+		foreach (array_keys($this->cached) as $key)
+		{
+			$this->assertStringNotContainsString('example.com', $key);
+		}
+	}
+
+	public function test_sfs_email_is_off_by_setting_and_refuses_invalid_addresses()
+	{
+		$this->sfsapi->expects($this->never())->method('sfsapi');
+
+		$this->assertSame(lookup::STATUS_FAILED, $this->lookup->sfs_email('not an address')['status']);
+
+		$this->config['sfsc_lookup_sfs_email'] = 0;
+		$this->assertSame(lookup::STATUS_OFF, $this->lookup->sfs_email('member@example.com')['status']);
+	}
+
+	public function test_sfs_email_answer_for_the_wrong_field_is_failed()
+	{
+		// An IP answer to an email question is not a "not listed"
+		$this->sfsapi->method('sfsapi')->willReturn(json_encode(array('success' => 1, 'ip' => array('appears' => 0))));
+
+		$this->assertSame(lookup::STATUS_FAILED, $this->lookup->sfs_email('member@example.com')['status']);
 	}
 
 	public function test_tor_list_is_downloaded_once_and_checked_locally()
