@@ -122,7 +122,7 @@ class main_module
 		// phpbbmodders/stopforumspam's own sfsapi service - the same service
 		// this extension's own lookups/reports go through - so they belong
 		// in "errors" alongside the registration/posting-time LOG_SFS_DOWN* entries.
-		$ops = ($view === 'blocks') ? array('LOG_SFS_MESSAGE') : array('LOG_SFS_DOWN', 'LOG_SFS_DOWN_USER_ALLOWED', 'LOG_SFS_CURL_ERROR', 'LOG_SFS_NEED_CURL');
+		$ops = ($view === 'blocks') ? \phpbbmodders\sfscompanion\event\listener::SFS_BLOCK_OPS : \phpbbmodders\sfscompanion\event\listener::SFS_ERROR_OPS;
 
 		if ($deletemark || $deleteall)
 		{

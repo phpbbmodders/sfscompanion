@@ -33,8 +33,12 @@ class listener implements EventSubscriberInterface
 	protected $phpbb_root_path;
 	protected $php_ext;
 
-	/** SFS log_operation values this extension manages, and which log_type each lives under */
-	const SFS_BLOCK_OPS = array('LOG_SFS_MESSAGE');
+	/**
+	 * Stop Forum Spam log entries this extension lists and prunes: blocks and
+	 * posts held for approval on the Spam blocks page, outages and errors on
+	 * the SFS errors page
+	 */
+	const SFS_BLOCK_OPS = array('LOG_SFS_MESSAGE', 'LOG_SFS_QUEUED', 'LOG_SFS_QUEUED_DOWN');
 	const SFS_ERROR_OPS = array('LOG_SFS_DOWN', 'LOG_SFS_DOWN_USER_ALLOWED', 'LOG_SFS_CURL_ERROR', 'LOG_SFS_NEED_CURL');
 
 	public function __construct(

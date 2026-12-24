@@ -49,7 +49,7 @@ class prune_logs extends \phpbb\cron\task\base
 		}
 
 		$diff = time() - ((int) $this->config['sfsc_expire_days'] * 86400);
-		$ops = array('LOG_SFS_MESSAGE', 'LOG_SFS_DOWN', 'LOG_SFS_DOWN_USER_ALLOWED', 'LOG_SFS_CURL_ERROR', 'LOG_SFS_NEED_CURL');
+		$ops = array_merge(\phpbbmodders\sfscompanion\event\listener::SFS_BLOCK_OPS, \phpbbmodders\sfscompanion\event\listener::SFS_ERROR_OPS);
 
 		$sql = 'DELETE FROM ' . LOG_TABLE . '
 			WHERE log_time < ' . (int) $diff . '
