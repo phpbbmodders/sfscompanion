@@ -100,7 +100,7 @@ This is a low-priority convenience feature and should not introduce a new extern
 
 ## 7. Architecture and Compatibility
 
-- Target phpBB 3.3.19 or later.
+- Target phpBB 3.3.20 or later.
 - Preserve the existing extension namespaces and established functionality.
 - Reuse Stop Forum Spam's API and decision services.
 - Reuse SFS Companion's existing logs, permissions, ACP components, and cron tasks.

@@ -508,6 +508,7 @@ class main_module
 
 			$config->set('sfsc_hp_enabled', $request->variable('sfsc_hp_enabled', 0) ? 1 : 0);
 			$config->set('sfsc_hp_check_register', $request->variable('sfsc_hp_check_register', 0) ? 1 : 0);
+			$config->set('sfsc_hp_check_login', $request->variable('sfsc_hp_check_login', 0) ? 1 : 0);
 			$config->set('sfsc_hp_check_posting', $request->variable('sfsc_hp_check_posting', 0) ? 1 : 0);
 			$config->set('sfsc_hp_check_pm', $request->variable('sfsc_hp_check_pm', 0) ? 1 : 0);
 			$config->set('sfsc_hp_min_seconds', max(0, $request->variable('sfsc_hp_min_seconds', 3)));
@@ -525,6 +526,7 @@ class main_module
 		$template->assign_vars(array(
 			'SFSC_HP_ENABLED'			=> (bool) $config['sfsc_hp_enabled'],
 			'SFSC_HP_CHECK_REGISTER'	=> (bool) $config['sfsc_hp_check_register'],
+			'SFSC_HP_CHECK_LOGIN'		=> (bool) $config['sfsc_hp_check_login'],
 			'SFSC_HP_CHECK_POSTING'		=> (bool) $config['sfsc_hp_check_posting'],
 			'SFSC_HP_CHECK_PM'			=> (bool) $config['sfsc_hp_check_pm'],
 			'SFSC_HP_MIN_SECONDS'		=> (int) $config['sfsc_hp_min_seconds'],

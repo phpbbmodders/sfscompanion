@@ -40,13 +40,14 @@ class ext extends \phpbb\extension\base
 	}
 
 	/**
-	 * Require phpBB 3.3.19 due to several security fixes in the phpBB software.
+	 * Require phpBB 3.3.20, for the events the login honeypot and the
+	 * restricted accounts' private message check use.
 	 *
 	 * @return bool
 	 */
 	public function check_phpbb_version()
 	{
-		return phpbb_version_compare(PHPBB_VERSION, '3.3.19', '>=');
+		return phpbb_version_compare(PHPBB_VERSION, '3.3.20', '>=');
 	}
 
 	/**

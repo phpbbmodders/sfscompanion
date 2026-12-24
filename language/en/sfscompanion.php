@@ -98,13 +98,15 @@ $lang = array_merge($lang, array(
 	'LOG_CLEAR_SFS_LOGS'				=> '<strong>Pruned old SFS log entries</strong>',
 
 	'ACP_SFSC_HONEYPOT'					=> 'Honeypot',
-	'ACP_SFSC_HONEYPOT_EXPLAIN'			=> 'Hidden fields real users never see or fill in, plus a minimum time between showing a form and submitting it. Scripted bots often fail one or the other. Registrations that trip a check are rejected; on posts and private messages the account is quietly moved into a hidden group that can’t post or reply. Every trip is logged under Honeypot trips.',
+	'ACP_SFSC_HONEYPOT_EXPLAIN'			=> 'Hidden fields real users never see or fill in, plus a minimum time between showing a form and submitting it. Scripted bots often fail one or the other. Registrations and logins that trip a check are rejected; on posts and private messages the account is quietly moved into a hidden group that can’t post or reply, and can send private messages only to staff. Every trip is logged under Honeypot trips.',
 	'ACP_SFSC_HONEYPOT_TRIPS'			=> 'Honeypot trips',
 	'ACP_SFSC_HONEYPOT_TRIPS_EXPLAIN'	=> 'Everyone who tripped the honeypot. Report a trip to Stop Forum Spam only when you are sure it is a spammer: people who are just quick can trip the time check.',
 
 	'SFSC_HP_ENABLED'					=> 'Enable honeypot',
 	'SFSC_HP_ENABLED_EXPLAIN'			=> 'Turns every honeypot check, the trip log and automatic bans on or off. Members already in the restricted group stay restricted while it is off.',
 	'SFSC_HP_CHECK_REGISTER'			=> 'Check registrations',
+	'SFSC_HP_CHECK_LOGIN'				=> 'Check the login form',
+	'SFSC_HP_CHECK_LOGIN_EXPLAIN'		=> 'Only the hidden fields are checked here, not the minimum time, since password managers often submit the login form instantly. A trip refuses the login; the account named isn’t restricted, as it may belong to someone else.',
 	'SFSC_HP_CHECK_POSTING'				=> 'Check posts',
 	'SFSC_HP_CHECK_PM'					=> 'Check private messages',
 	'SFSC_HP_MIN_SECONDS'				=> 'Minimum time to submit',
@@ -119,6 +121,7 @@ $lang = array_merge($lang, array(
 	'SFSC_HP_ERROR'						=> 'Your submission could not be processed. Please try again.',
 	'SFSC_HP_DECOY_WEBSITE'				=> 'Website',
 	'SFSC_HP_DECOY_PHONE'				=> 'Phone',
+	'SFSC_HP_PM_STAFF_ONLY'				=> 'Your account can only send private messages to the board’s administrators and moderators.',
 
 	'SFSC_HP_TRIP'						=> 'Trip',
 	'SFSC_HP_EMAIL'						=> 'Email address',
@@ -127,6 +130,7 @@ $lang = array_merge($lang, array(
 	'SFSC_HP_USER_AGENT'				=> 'Browser',
 	'SFSC_HP_SUBMITTED_IN'				=> 'Submitted in',
 	'SFSC_HP_FORM_REGISTER'				=> 'Registration',
+	'SFSC_HP_FORM_LOGIN'				=> 'Login',
 	'SFSC_HP_FORM_POSTING'				=> 'Post',
 	'SFSC_HP_FORM_PM'					=> 'Private message',
 	'SFSC_HP_REASON_FIELD'				=> 'Hidden field filled in',
