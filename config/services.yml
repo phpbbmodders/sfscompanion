@@ -23,6 +23,33 @@ services:
             - '@config'
             - '@phpbbmodders.stopforumspam.core.sfsapi'
 
+    phpbbmodders.sfscompanion.core.lookup_display:
+        class: phpbbmodders\sfscompanion\core\lookup_display
+        arguments:
+            - '@language'
+
+    phpbbmodders.sfscompanion.controller.lookup:
+        class: phpbbmodders\sfscompanion\controller\lookup
+        arguments:
+            - '@auth'
+            - '@config'
+            - '@dbal.conn'
+            - '@controller.helper'
+            - '@language'
+            - '@template'
+            - '@phpbbmodders.sfscompanion.core.lookup'
+            - '@phpbbmodders.sfscompanion.core.lookup_display'
+            - '%tables.sessions%'
+
+    phpbbmodders.sfscompanion.lookup_listener:
+        class: phpbbmodders\sfscompanion\event\lookup_listener
+        arguments:
+            - '@config'
+            - '@controller.helper'
+            - '@template'
+        tags:
+            - { name: event.listener }
+
     phpbbmodders.sfscompanion.controller.finder:
         class: phpbbmodders\sfscompanion\controller\finder
         arguments:

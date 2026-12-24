@@ -1,0 +1,58 @@
+/* SFS Companion: IP lookup overlay on the Who is online page */
+
+.sfsc-lookup-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 10000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: rgba(0, 0, 0, 0.6);
+}
+
+.sfsc-lookup-overlay[hidden] {
+	display: none;
+}
+
+.sfsc-lookup-overlay-dialog {
+	position: relative;
+	width: min(980px, calc(100vw - 32px));
+	height: min(760px, calc(100vh - 48px));
+	background: #ffffff;
+	border-radius: 7px;
+	box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+	overflow: hidden;
+}
+
+.sfsc-lookup-overlay-frame {
+	display: block;
+	width: 100%;
+	height: 100%;
+	border: 0;
+}
+
+.sfsc-lookup-overlay-close {
+	position: absolute;
+	top: 6px;
+	right: 10px;
+	z-index: 1;
+	width: 32px;
+	height: 32px;
+	border: 1px solid #c7c3bf;
+	border-radius: 50%;
+	background: #ffffff;
+	color: #333333;
+	font-size: 22px;
+	line-height: 28px;
+	cursor: pointer;
+}
+
+.sfsc-lookup-overlay-close:hover,
+.sfsc-lookup-overlay-close:focus {
+	background: #eeeeee;
+}
+
+/* Keep the page behind the overlay from scrolling */
+body.sfsc-lookup-overlay-open {
+	overflow: hidden;
+}

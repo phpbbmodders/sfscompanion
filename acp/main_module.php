@@ -810,7 +810,7 @@ class main_module
 				trigger_error($user->lang['FORM_INVALID'] . adm_back_link($this->u_action), E_USER_WARNING);
 			}
 
-			foreach (array('whois', 'hostname', 'location', 'tor', 'sfs_ip', 'vpn') as $service)
+			foreach (array('whois', 'hostname', 'location', 'tor', 'sfs_ip', 'vpn', 'overlay', 'map') as $service)
 			{
 				$config->set('sfsc_lookup_' . $service, $request->variable('sfsc_lookup_' . $service, 0) ? 1 : 0);
 			}
@@ -841,6 +841,8 @@ class main_module
 			'SFSC_LOOKUP_SFS_IP'		=> (bool) $config['sfsc_lookup_sfs_ip'],
 			'SFSC_LOOKUP_VPN'			=> (bool) $config['sfsc_lookup_vpn'],
 			'SFSC_LOOKUP_VPN_KEY'		=> $config['sfsc_lookup_vpn_key'],
+			'SFSC_LOOKUP_OVERLAY'		=> (bool) $config['sfsc_lookup_overlay'],
+			'SFSC_LOOKUP_MAP'			=> (bool) $config['sfsc_lookup_map'],
 			'SFSC_LOOKUP_CACHE_TTL'		=> (int) $config['sfsc_lookup_cache_ttl'],
 			'SFSC_LOOKUP_TOR_TTL'		=> (int) $config['sfsc_lookup_tor_ttl'],
 			'U_ACTION'					=> $this->u_action,
@@ -865,154 +867,23 @@ class main_module
 			trigger_error($user->lang['SFSC_LOOKUP_INVALID_IP'] . adm_back_link($this->u_action), E_USER_WARNING);
 		}
 
-		/** @var \phpbbmodders\sfscompanion\core\lookup $lookup */
-		$lookup = $phpbb_container->get('phpbbmodders.sfscompanion.core.lookup');
-		$results = $lookup->lookup_all($ip);
+		$results = $phpbb_container->get('phpbbmodders.sfscompanion.core.lookup')->lookup_all($ip);
 
+		/** @var \phpbbmodders\sfscompanion\core\lookup_display $display */
+		$display = $phpbb_container->get('phpbbmodders.sfscompanion.core.lookup_display');
+
+		foreach ($display->rows($results) as $row)
+		{
+			$template->assign_block_vars('sfsc_lookup', $row);
+		}
+
+		$record = $display->record($results);
 		$template->assign_vars(array(
-			'SFSC_LOOKUP_IP'	=> $ip,
-			'U_BACK'			=> $this->u_action,
+			'SFSC_LOOKUP_IP'			=> $ip,
+			'SFSC_LOOKUP_WHOIS_SERVER'	=> $record['server'],
+			'SFSC_LOOKUP_WHOIS_RECORD'	=> $record['record'],
+			'U_BACK'					=> $this->u_action,
 		));
-
-		$this->assign_lookup_rows($results);
-
-		$whois = $results['whois'];
-		$template->assign_vars(array(
-			'SFSC_LOOKUP_WHOIS_SERVER'	=> ($whois['status'] === $lookup::STATUS_FOUND) ? utf8_htmlspecialchars($whois['data']['server']) : '',
-			'SFSC_LOOKUP_WHOIS_RECORD'	=> ($whois['status'] === $lookup::STATUS_FOUND) ? utf8_htmlspecialchars($whois['data']['record']) : '',
-		));
-	}
-
-	/**
-	* One summary row per fact, each with a state class (found, not_listed,
-	* failed, off, private) and, where a check raises a concern, a warning.
-	*
-	* @param array $results core\lookup::lookup_all() answer
-	*/
-	private function assign_lookup_rows(array $results)
-	{
-		global $template, $user;
-
-		$lookup = '\phpbbmodders\sfscompanion\core\lookup';
-		$rows = array();
-
-		// Facts from the Whois record (with ip-api.com's ASN as a fallback)
-		foreach (array('asn' => 'SFSC_LOOKUP_ASN', 'network' => 'SFSC_LOOKUP_NETWORK', 'organization' => 'SFSC_LOOKUP_ORGANIZATION', 'abuse' => 'SFSC_LOOKUP_ABUSE') as $field => $label)
-		{
-			$value = $results['summary'][$field];
-			$rows[] = ($value !== '')
-				? array($label, $lookup::STATUS_FOUND, $value, false)
-				: array($label) + $this->lookup_state_row($results['whois'], $lookup);
-		}
-
-		$host = $results['hostname'];
-		$rows[] = ($host['status'] === $lookup::STATUS_FOUND)
-			? array('SFSC_LOOKUP_HOSTNAME', $lookup::STATUS_FOUND, $host['data']['hostname'], false)
-			: array('SFSC_LOOKUP_HOSTNAME') + $this->lookup_state_row($host, $lookup, 'SFSC_LOOKUP_NO_HOSTNAME');
-
-		$location = $results['location'];
-		if ($location['status'] === $lookup::STATUS_FOUND)
-		{
-			$place = implode(', ', array_filter(array($location['data']['city'], $location['data']['region'], $location['data']['country']), 'strlen'));
-			$rows[] = array('SFSC_LOOKUP_LOCATION', $lookup::STATUS_FOUND, $place, false);
-
-			$flags = array();
-			foreach (array('mobile', 'proxy', 'hosting') as $flag)
-			{
-				if ($location['data'][$flag])
-				{
-					$flags[] = $user->lang('SFSC_LOOKUP_FLAG_' . strtoupper($flag));
-				}
-			}
-			$rows[] = array('SFSC_LOOKUP_CONNECTION', $lookup::STATUS_FOUND, $flags ? implode(', ', $flags) : $user->lang('SFSC_LOOKUP_FLAG_NONE'), (bool) ($location['data']['proxy'] || $location['data']['hosting']));
-		}
-		else
-		{
-			$rows[] = array('SFSC_LOOKUP_LOCATION') + $this->lookup_state_row($location, $lookup);
-		}
-
-		$tor = $results['tor'];
-		$rows[] = ($tor['status'] === $lookup::STATUS_FOUND)
-			? array('SFSC_LOOKUP_TOR', $lookup::STATUS_FOUND, $user->lang('SFSC_LOOKUP_TOR_EXIT'), true)
-			: array('SFSC_LOOKUP_TOR') + $this->lookup_state_row($tor, $lookup, 'SFSC_LOOKUP_TOR_NOT_EXIT');
-
-		$vpn = $results['vpn'];
-		if (in_array($vpn['status'], array($lookup::STATUS_FOUND, $lookup::STATUS_NOT_LISTED), true))
-		{
-			$flags = array();
-			foreach (array('vpn', 'proxy', 'datacenter') as $flag)
-			{
-				if ($vpn['data'][$flag])
-				{
-					$flags[] = $user->lang('SFSC_LOOKUP_FLAG_' . strtoupper($flag));
-				}
-			}
-			$rows[] = array('SFSC_LOOKUP_VPN', $vpn['status'], $flags ? implode(', ', $flags) : $user->lang('SFSC_LOOKUP_FLAG_NONE'), (bool) $flags);
-		}
-		else
-		{
-			$rows[] = array('SFSC_LOOKUP_VPN') + $this->lookup_state_row($vpn, $lookup);
-		}
-
-		$sfs = $results['sfs'];
-		if ($sfs['status'] === $lookup::STATUS_FOUND)
-		{
-			$text = $user->lang('SFSC_LOOKUP_SFS_LISTED', $sfs['data']['frequency'], $sfs['data']['lastseen']);
-			$text .= $sfs['data']['blacklisted'] ? ' ' . $user->lang('SFSC_LOOKUP_SFS_BLACKLISTED') : '';
-			$rows[] = array('SFSC_LOOKUP_SFS', $lookup::STATUS_FOUND, $text, true);
-		}
-		else
-		{
-			$rows[] = array('SFSC_LOOKUP_SFS') + $this->lookup_state_row($sfs, $lookup, 'SFSC_LOOKUP_SFS_NOT_LISTED');
-		}
-
-		foreach ($rows as $row)
-		{
-			$template->assign_block_vars('sfsc_lookup', array(
-				'LABEL'		=> $user->lang($row[0]),
-				'STATE'		=> $row[1],
-				// Whois text and reverse-DNS names come from outside: always escaped
-				'VALUE'		=> utf8_htmlspecialchars($row[2]),
-				'S_WARN'	=> $row[3],
-			));
-		}
-	}
-
-	/**
-	* Row cells for a lookup that found nothing to show.
-	*
-	* @param array  $result     A lookup result
-	* @param string $lookup     core\lookup class name, for its STATUS_* constants
-	* @param string $not_listed Language key for "not listed", where the service has one
-	* @return array Cells 1-3 of a row: state, text, warning
-	*/
-	private function lookup_state_row(array $result, $lookup, $not_listed = 'SFSC_LOOKUP_NOT_FOUND')
-	{
-		global $user;
-
-		switch ($result['status'])
-		{
-			case $lookup::STATUS_OFF:
-				$text = $user->lang('SFSC_LOOKUP_STATE_OFF');
-			break;
-
-			case $lookup::STATUS_PRIVATE:
-				$text = $user->lang('SFSC_LOOKUP_STATE_PRIVATE');
-			break;
-
-			case $lookup::STATUS_FAILED:
-				$text = $user->lang('SFSC_LOOKUP_STATE_FAILED', $result['error']);
-			break;
-
-			default:
-				$text = $user->lang($not_listed);
-			break;
-		}
-
-		// A Whois record that lacks one field is "not listed" for that row
-		$state = ($result['status'] === $lookup::STATUS_FOUND) ? $lookup::STATUS_NOT_LISTED : $result['status'];
-
-		return array(1 => $state, 2 => $text, 3 => false);
 	}
 
 	/**

@@ -1,3 +1,9 @@
 phpbbmodders_sfscompanion_finder:
     path: /sfs-companion/finder
     defaults: { _controller: phpbbmodders.sfscompanion.controller.finder:main }
+
+phpbbmodders_sfscompanion_lookup_session:
+    path: /sfs-companion/lookup/{session_id}
+    defaults: { _controller: phpbbmodders.sfscompanion.controller.lookup:session }
+    requirements:
+        session_id: '[a-f0-9]{32}'
